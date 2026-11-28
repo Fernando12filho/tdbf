@@ -89,3 +89,15 @@ One run per bug (pass@1), like ReProAgent. The code is tagged before the run sta
   `import pytest` resolves to sympy's own test helpers; the test is unchanged. Systems
   `single_adapt` / `rbb_adapt`, own run ids, every sympy bug in the 276, after the main run.
 - **Limitation to report:** the agents' test environment did not match the benchmark's for sympy.
+
+## Amendment 3 (2026-11-28, after the official run, user decision): sympy rerun in the benchmark's environment
+
+- Because the adapter (amendment 2) changes our systems' output after the fact, the user asked for
+  the stronger check: rerun **both of our systems on all 71 sympy bugs** with the agents' test
+  environment matching the benchmark's. With `TDBF_SYMPY_BIN_TEST=1` a sympy BRT is placed in
+  `sympy/core/tests/` and run with sympy's `bin/test` (as SWT-bench does), pytest is never installed,
+  and the prompt tells the agent to use sympy's own test helpers. Everything else (models, budgets,
+  the gate, the reactive blackboard, no offline label) is unchanged.
+- Run groups `final-single-fix` / `final-rbb-fix`, scored **officially (no adapter)** under run ids
+  `final-single-fix-v1` / `final-rbb-fix-v1`. Reported as "TDBF with the sympy environment fixed", a
+  corrected system run after seeing the results; the official result stays the primary one.

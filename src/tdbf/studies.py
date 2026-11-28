@@ -121,7 +121,7 @@ STUDIES: tuple[Study, ...] = (
                     "results."),
     Study(
         name="final-swt-lite", purpose="experiment",
-        run_groups=("final-single", "final-rbb"),
+        run_groups=("final-single", "final-rbb", "final-single-fix", "final-rbb-fix"),
         models=(GPT_5_MINI, GPT_5_NANO), frozen=False,
         samples=("studies/final-eval/data/sample_swt_lite_final.json",),
         description="Final evaluation (studies/final-eval/plan.md): TDBF's single test-writing "

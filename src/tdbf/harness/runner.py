@@ -249,7 +249,62 @@ class BrtRunSpec:
 _PYTEST_EXTRA = {"sympy/sympy": " -o python_functions=test_*"}
 
 
+# Final-evaluation plan amendment 3: SWT-bench runs sympy's tests with sympy's own
+# bin/test and its sympy environments have no pytest. With TDBF_SYMPY_BIN_TEST=1 a
+# sympy BRT is placed where SWT-bench places it and run the same way, and pytest is
+# never installed, so the agent sees what the benchmark will see. Off by default:
+# every earlier run keeps the pytest path byte for byte.
+SYMPY_BIN_TEST_PATH = "sympy/core/tests"
+SYMPY_BIN_TEST_HINT = (
+    "Tests in this repository run with sympy's own test runner (bin/test), and pytest is NOT "
+    "installed: do NOT import pytest and do not use pytest features (fixtures, marks, "
+    "parametrize). Write plain test_ functions with assert; for an expected exception use "
+    "sympy's own helper: `from sympy.testing.pytest import raises` (older sympy: "
+    "`from sympy.utilities.pytest import raises`), checking with run_python which one exists. "
+    "Framework setup is not needed.")
+
+
+def sympy_bin_test(repo: str) -> bool:
+    return repo == "sympy/sympy" and os.environ.get("TDBF_SYMPY_BIN_TEST") == "1"
+
+
+_BIN_TEST_SUMMARY_RE = re.compile(r"tests finished: (.*?), in [\d.]+ seconds")
+_BIN_TEST_AUTHORING = ("ImportError", "ModuleNotFoundError", "NameError", "SyntaxError",
+                       "IndentationError", "TabError")
+
+
+def parse_sympy_bin_test(returncode: int, output: str) -> tuple[str, str | None]:
+    """(outcome, failure_reason) from sympy's bin/test output. 'assertion' = a test
+    failed at an assert; 'exception' = the code under test raised (a reproduction,
+    as for Django); 'runtime' = the test itself is broken (failed to import, or an
+    import/name/syntax error)."""
+    m = _BIN_TEST_SUMMARY_RE.findall(output)
+    if not m:
+        return "error", "runtime"
+    counts = {}
+    for part in m[-1].split(","):
+        part = part.strip()
+        n, _, kind = part.partition(" ")
+        if n.isdigit():
+            counts[kind.strip()] = int(n)
+    passed = counts.get("passed", 0)
+    failed = counts.get("failed", 0)
+    exceptions = counts.get("exceptions", 0)
+    if failed == 0 and exceptions == 0:
+        return ("pass", None) if passed > 0 else ("error", "runtime")
+    if "Failed to import" in output:
+        return "fail", "runtime"
+    if failed > 0:
+        return "fail", "assertion"
+    if any(re.search(rf"^\s*{e}\b", output, re.M) for e in _BIN_TEST_AUTHORING):
+        return "fail", "runtime"
+    return "fail", "exception"
+
+
 def brt_run_spec(repo: str, code: str, *, test_name: str = "test_brt") -> BrtRunSpec:
+    if sympy_bin_test(repo):
+        rel = f"{SYMPY_BIN_TEST_PATH}/{test_name}.py"
+        return BrtRunSpec({rel: code}, f"bin/test -C --verbose {rel}", needs_pytest=False)
     if native_brt(repo):
         module = brt_module(code) or DJANGO_BRT_APP
         rel_dir = "tests/" + module.replace(".", "/")
@@ -366,6 +421,8 @@ def parse_runtests_result(returncode: int, output: str) -> tuple[str, str | None
 
 def parse_brt_result(repo: str, returncode: int, output: str) -> tuple[str, str | None]:
     """(outcome, failure_reason) for a BRT run made from `brt_run_spec`."""
+    if sympy_bin_test(repo):
+        return parse_sympy_bin_test(returncode, output)
     if native_brt(repo):
         return parse_runtests_result(returncode, output)
     outcome = _parse_pytest_outcome(returncode, output)
@@ -413,6 +470,8 @@ def brt_env_hint(repo: str) -> str:
     """Environment hint for the BRT agent's prompt (agent path)."""
     if repo == "django/django":
         return DJANGO_BRT_ENV_HINT
+    if sympy_bin_test(repo):
+        return SYMPY_BIN_TEST_HINT
     return repo_test_hint(repo)
 
 

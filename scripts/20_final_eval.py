@@ -70,7 +70,12 @@ SYSTEMS = {
     "rbb_adapt": ("final-rbb-adapt-v1", "tdbf__rbb-adapt-gpt-5-mini",
                   ["final-rbb", "rbb-fresh", "rbb-dev30"]),
 }
-OURS = ("single", "rbb", "multi", "single_adapt", "rbb_adapt")
+    # plan amendment 3: our systems rerun on sympy with sympy's bin/test and no pytest
+    # (TDBF_SYMPY_BIN_TEST=1), scored officially under their own run ids
+SYSTEMS["single_fix"] = ("final-single-fix-v1", "tdbf__single-fix-gpt-5-mini", ["final-single-fix"])
+SYSTEMS["rbb_fix"] = ("final-rbb-fix-v1", "tdbf__rbb-fix-gpt-5-mini", ["final-rbb-fix"])
+OURS = ("single", "rbb", "multi", "single_adapt", "rbb_adapt", "single_fix", "rbb_fix")
+FIXED = ("single_fix", "rbb_fix")
 ADAPTED = ("single_adapt", "rbb_adapt")
 
 # Plan amendment 2: SWT-bench's sympy environments run tests with sympy's own bin/test and have
@@ -253,8 +258,9 @@ class Stop(Exception):
 def run_agents(iid: str, args) -> None:
     common = ["--bugs-file", str(SAMPLE.parent / "clean_ids.json"), "--ids", iid,
               "--model", MINI, "--max-usd", "1"] + (["--no-label"] if args.no_label else [])
-    arms = [("base", "final-single", []),
-            ("rbb", "final-rbb", ["--scout-turns", "50",
+    fix = args.set == "sympy-fix"
+    arms = [("base", "final-single-fix" if fix else "final-single", []),
+            ("rbb", "final-rbb-fix" if fix else "final-rbb", ["--scout-turns", "50",
                                   "--role-model", f"template={NANO}",
                                   "--role-model", f"localizer={NANO}",
                                   "--role-model", f"reproducer={NANO}"])]
@@ -288,7 +294,8 @@ def run_agents(iid: str, args) -> None:
 def agents_cost() -> float:
     total = 0.0
     for r in metrics.load_records(RESULTS):
-        if (r.get("flags") or {}).get("run_group") in ("final-single", "final-rbb"):
+        if (r.get("flags") or {}).get("run_group") in ("final-single", "final-rbb",
+                                                       "final-single-fix", "final-rbb-fix"):
             total += float(r.get("cost_total_usd") or
                            sum((a.get("cost_usd") or 0) for a in r.get("attempts", [])))
     return total
@@ -329,7 +336,7 @@ def do_bug(iid: str, args, dev: set[str]) -> None:
     if not had_local:
         sh(["docker", "tag", registry_image(iid), local_image(iid)], check=True)
     try:
-        if iid not in dev and args.set == "clean":
+        if (iid not in dev and args.set == "clean") or args.set == "sympy-fix":
             run_agents(iid, args)
         preds = write_predictions([iid], args.systems)
         started = score(iid, preds)
@@ -339,7 +346,7 @@ def do_bug(iid: str, args, dev: set[str]) -> None:
                 f.write(json.dumps(v) + "\n")
         print("  verdicts: " + ", ".join(f"{v['system']}={v['S']}" for v in verdicts), flush=True)
     finally:
-        if not args.keep_images and (iid not in dev or args.set == "sympy-adapt"):
+        if not args.keep_images and (iid not in dev or args.set in ("sympy-adapt", "sympy-fix")):
             if not had_local:
                 sh(["docker", "rmi", local_image(iid)], capture_output=True)
             if not had_registry:
@@ -354,7 +361,7 @@ def done(iid: str, have: dict, systems) -> bool:
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--set", choices=["clean", "dev", "sympy-adapt"], required=True,
+    ap.add_argument("--set", choices=["clean", "dev", "sympy-adapt", "sympy-fix"], required=True,
                     help="sympy-adapt: re-score our sympy tests with the pytest adapter "
                          "(plan amendment 2); use with --systems single_adapt rbb_adapt")
     ap.add_argument("--ids", nargs="*", default=[])
@@ -374,10 +381,15 @@ def main() -> int:
     sample = json.loads(SAMPLE.read_text())
     dev = set(sample["development_ids"])
     (SAMPLE.parent / "clean_ids.json").write_text(json.dumps({"instance_ids": sample["clean_ids"]}))
+    sympy_ids = [i for i in sample["instance_ids"] if i.startswith("sympy__")]
     pool = {"clean": sample["clean_ids"], "dev": sample["development_ids"],
-            "sympy-adapt": [i for i in sample["instance_ids"] if i.startswith("sympy__")]}[args.set]
+            "sympy-adapt": sympy_ids, "sympy-fix": sympy_ids}[args.set]
     if args.set == "sympy-adapt" and not set(args.systems) <= set(ADAPTED):
         raise SystemExit("--set sympy-adapt scores only --systems single_adapt rbb_adapt")
+    if args.set == "sympy-fix":
+        if not set(args.systems) <= set(FIXED):
+            raise SystemExit("--set sympy-fix scores only --systems single_fix rbb_fix")
+        os.environ["TDBF_SYMPY_BIN_TEST"] = "1"  # agents (subprocesses) and the export
     ids = [i for i in (args.ids or pool) if i in pool]
     have = stored()
     todo = [i for i in ids if not done(i, have, args.systems)]
@@ -395,7 +407,7 @@ def main() -> int:
     STORE.parent.mkdir(parents=True, exist_ok=True)
     t0 = time.monotonic()
     for n, iid in enumerate(todo, 1):
-        if args.set == "clean" and agents_cost() >= args.max_usd:
+        if args.set in ("clean", "sympy-fix") and agents_cost() >= args.max_usd:
             print(f"cost cap reached (${agents_cost():.2f} >= ${args.max_usd}); stopping.")
             break
         try:

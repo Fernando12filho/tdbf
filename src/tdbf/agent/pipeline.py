@@ -27,6 +27,7 @@ from ..harness.runner import (
     PredictionRecord,
     brt_env_hint,
     clean_brt_output,
+    sympy_bin_test,
     brt_test_path,
     inject_setup_preamble,
     make_test_patch,
@@ -640,6 +641,10 @@ def run_brt_phase(
     )
     if prompt_harden:
         system += PROMPT_HARDEN
+    if sympy_bin_test(inst.repo):  # plan amendment 3: sympy's bin/test, no pytest
+        system = (system.replace("one pytest test that reproduces",
+                                 "one test (run by sympy's own bin/test, not pytest) that reproduces")
+                        .replace("Write plain pytest functions", "Write plain test_ functions"))
     if multi_test:  # studies/multi-test/plan.md; off = byte-identical prompt
         system = (system.replace("one pytest test that reproduces", "a small pytest test module (a "
                                  "main test plus related cases) that reproduces")
