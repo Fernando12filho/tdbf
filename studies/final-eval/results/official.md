@@ -92,3 +92,55 @@ pytest import failures (ReProAgent): 0
   reactive blackboard 116 vs 95 (+12.4 points, p = 0.001).
 - On the 276 (comparable with the leaderboard), ReProAgent re-scored is 159/274 (58.0%; leaderboard
   56.2% of 276), the reactive blackboard 156 (56.9%), the single agent 137 (50.0%).
+
+---
+
+# Sensitivity analysis: sympy with the pytest adapter (amendment 2, secondary)
+
+Our two systems' sympy tests (71 bugs, all re-scored, no crashes) with a fixed adapter prepended that
+makes `import pytest` resolve to sympy's own test helpers when pytest is missing; the tests are
+otherwise unchanged and scored under their own run ids (`final-single-adapt-v1`, `final-rbb-adapt-v1`).
+After the adapter no test fails to import pytest. ReProAgent's verdicts are unchanged. Non-sympy
+verdicts are the official ones. **The official result above remains the evaluation's result.**
+
+
+### Sensitivity, 226 clean (primary view): 224 valid
+| System | S |
+|---|---|
+| Reactive blackboard (adapted sympy) | 153 (68.3%) |
+| ReProAgent (as published) | 126 (56.2%) |
+| Single agent (adapted sympy) | 140 (62.5%) |
+| Pair | only first | only second | difference | 95% CI | McNemar p |
+|---|---|---|---|---|---|
+| Reactive blackboard vs Single agent | 27 | 14 | +5.8% | [+0.4%, +11.2%] | 0.060 |
+| Reactive blackboard vs ReProAgent | 39 | 12 | +12.1% | [+5.8%, +18.3%] | 0.000 |
+| Single agent vs ReProAgent | 31 | 17 | +6.2% | [+0.0%, +12.1%] | 0.059 |
+
+### Sensitivity, 276 all: 274 valid
+| System | S |
+|---|---|
+| Reactive blackboard (adapted sympy) | 189 (69.0%) |
+| ReProAgent (as published) | 159 (58.0%) |
+| Single agent (adapted sympy) | 178 (65.0%) |
+| Pair | only first | only second | difference | 95% CI | McNemar p |
+|---|---|---|---|---|---|
+| Reactive blackboard vs Single agent | 32 | 21 | +4.0% | [-1.1%, +9.5%] | 0.169 |
+| Reactive blackboard vs ReProAgent | 48 | 18 | +10.9% | [+5.5%, +16.8%] | 0.000 |
+| Single agent vs ReProAgent | 40 | 21 | +6.9% | [+1.5%, +12.4%] | 0.020 |
+
+### sympy only, 226 clean (54 valid): official -> adapted
+| single | 5 | 37 |
+| rbb | 10 | 37 |
+| reproagent | 31 | (unchanged) |
+
+## Reading (sensitivity)
+
+- With the environment mismatch removed, our sympy tests go from 5 / 10 valid to **37 / 37** on the
+  54 clean sympy bugs (ReProAgent 31): the sympy gap in the official result is the missing pytest,
+  not test quality.
+- On the 224 clean bugs: **reactive blackboard 68.3%, single agent 62.5%, ReProAgent 56.2%**.
+  Reactive blackboard vs ReProAgent +12.1 points (p < 0.001); single agent vs ReProAgent +6.2
+  (p = 0.059); reactive vs single +5.8 (p = 0.060).
+- What a deployed TDBF would need: the agents' test environment must match the repository's own
+  test setup (here: sympy's `bin/test`, no pytest). That is a limitation of this evaluation's
+  pipeline, reported with the official numbers.
