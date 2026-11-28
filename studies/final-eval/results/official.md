@@ -1,0 +1,94 @@
+# Final evaluation: official results (2026-11-28)
+
+The analysis of `plan.md` (frozen 2026-11-25; amendments 1–2). SWT-bench Lite, official harness
+(swt-bench@eee3862, prebuilt SWE-bench images), the same image and gold run for every system of a
+bug. Primary metric **S** (strict success). TDBF systems: gpt-5-mini test writer (reactive
+blackboard: gpt-5-nano scouts). ReProAgent: its published GPT-5-mini predictions
+(iSEngLab/ReProAgent@99b112b), re-scored by us; the 9 SWT-Lite bugs without a prediction count as
+failures. Scorer check: our re-scoring of ReProAgent agrees with its published report on 48/48 of the
+development bugs where both exist. All 276 bugs scored; no crashes. 2 bugs excluded for every system
+because the gold patch does not pass in the harness environment (astropy-6938, astropy-7746).
+
+**Caveat that governs the sympy rows (amendment 2):** SWT-bench's sympy environments run tests with
+sympy's `bin/test` and have no pytest; our agents' tests begin with `import pytest` (our own pipeline
+installs pytest), so they fail to import: 55 single-agent and 48 reactive-blackboard sympy tests,
+0 for ReProAgent. These count as failures here, by the benchmark's rules. The adapter sensitivity
+analysis is reported separately.
+
+
+### 226 clean (primary): 224 valid of 226; gold broken: astropy__astropy-6938, astropy__astropy-7746
+| System | S | F→P | ΔC |
+|---|---|---|---|
+| Reactive blackboard | 126 (56.2%) | 129 | 0.59 |
+| ReProAgent | 126 (56.2%) | 128 | 0.70 |
+| Single agent | 108 (48.2%) | 111 | 0.53 |
+| Pair | only first | only second | difference | 95% CI | McNemar p |
+|---|---|---|---|---|---|
+| Reactive blackboard vs Single agent | 30 | 12 | +8.0% | [+2.7%, +13.4%] | 0.008 |
+| Reactive blackboard vs ReProAgent | 31 | 31 | +0.0% | [-6.7%, +6.7%] | 1.000 |
+| Single agent vs ReProAgent | 24 | 42 | -8.0% | [-15.2%, -0.9%] | 0.036 |
+
+### 276 all: 274 valid of 276; gold broken: astropy__astropy-6938, astropy__astropy-7746
+| System | S | F→P | ΔC |
+|---|---|---|---|
+| Reactive blackboard | 156 (56.9%) | 161 | 0.59 |
+| ReProAgent | 159 (58.0%) | 161 | 0.69 |
+| Single agent | 137 (50.0%) | 140 | 0.54 |
+| Pair | only first | only second | difference | 95% CI | McNemar p |
+|---|---|---|---|---|---|
+| Reactive blackboard vs Single agent | 38 | 19 | +6.9% | [+1.8%, +12.4%] | 0.016 |
+| Reactive blackboard vs ReProAgent | 39 | 42 | -1.1% | [-7.7%, +5.5%] | 0.824 |
+| Single agent vs ReProAgent | 32 | 54 | -8.0% | [-14.6%, -1.5%] | 0.023 |
+
+### 50 development: 50 valid of 50; gold broken: none
+| System | S | F→P | ΔC |
+|---|---|---|---|
+| Reactive blackboard | 30 (60.0%) | 32 | 0.62 |
+| ReProAgent | 33 (66.0%) | 33 | 0.67 |
+| Single agent | 29 (58.0%) | 29 | 0.56 |
+| Pair | only first | only second | difference | 95% CI | McNemar p |
+|---|---|---|---|---|---|
+| Reactive blackboard vs Single agent | 8 | 7 | +2.0% | [-14.0%, +16.0%] | 1.000 |
+| Reactive blackboard vs ReProAgent | 8 | 11 | -6.0% | [-24.0%, +12.0%] | 0.648 |
+| Single agent vs ReProAgent | 8 | 12 | -8.0% | [-26.0%, +10.0%] | 0.503 |
+
+### 226 clean without sympy (170 valid)
+| Reactive blackboard | 116 (68.2%) |
+| ReProAgent | 95 (55.9%) |
+| Single agent | 103 (60.6%) |
+| Reactive blackboard vs Single agent | 23 | 10 | +7.6% | [+1.2%, +14.1%] | 0.035 |
+| Reactive blackboard vs ReProAgent | 30 | 9 | +12.4% | [+5.3%, +19.4%] | 0.001 |
+| Single agent vs ReProAgent | 23 | 15 | +4.7% | [-2.4%, +11.8%] | 0.256 |
+
+### By repository, 226 clean (valid; S single / reactive / ReProAgent)
+| Repository | Bugs | Single agent | Reactive blackboard | ReProAgent |
+|---|---|---|---|---|
+| django | 92 | 59 | 65 | 61 |
+| sympy | 54 | 5 | 10 | 31 |
+| matplotlib | 21 | 13 | 16 | 9 |
+| scikit-learn | 19 | 15 | 17 | 11 |
+| pytest-dev | 10 | 4 | 3 | 3 |
+| sphinx-doc | 9 | 2 | 6 | 4 |
+| pydata | 5 | 2 | 2 | 2 |
+| pylint-dev | 5 | 3 | 2 | 1 |
+| mwaskom | 4 | 2 | 2 | 2 |
+| astropy | 3 | 3 | 3 | 2 |
+| pallets | 2 | 0 | 0 | 0 |
+
+### Cost (226 clean, our systems): single $6.52 (226 bugs, $0.029/bug, $0.060 per valid test); reactive $14.51 (226 bugs, $0.064/bug, $0.115 per valid test); ReProAgent reports $0.14/bug
+pytest import failures (Single agent): 55
+pytest import failures (Reactive blackboard): 48
+pytest import failures (ReProAgent): 0
+
+## Reading (official result)
+
+- **Reactive blackboard vs single agent (same model, same bugs): +8.0 points**, 30 vs 12 discordant
+  bugs, 95% CI [+2.7, +13.4], McNemar p = 0.008. The multi-agent, multi-model design writes more valid
+  tests than the single agent; it costs 2.2× per bug ($0.064 vs $0.029).
+- **Reactive blackboard vs ReProAgent: an exact tie** on the 224 clean bugs (126 vs 126; 31 vs 31
+  discordant, p = 1.0), at $0.064 per bug against ReProAgent's reported $0.14.
+- **Single agent vs ReProAgent: −8.0 points** (p = 0.036), all of it from sympy (5 vs 31 on 54 bugs),
+  where our tests fail to import pytest. Without sympy: single agent 103 vs ReProAgent 95 (p = 0.26),
+  reactive blackboard 116 vs 95 (+12.4 points, p = 0.001).
+- On the 276 (comparable with the leaderboard), ReProAgent re-scored is 159/274 (58.0%; leaderboard
+  56.2% of 276), the reactive blackboard 156 (56.9%), the single agent 137 (50.0%).
