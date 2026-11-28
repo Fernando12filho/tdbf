@@ -74,3 +74,18 @@ One run per bug (pass@1), like ReProAgent. The code is tagged before the run sta
   its time limit slightly more often; this applies to both of our systems alike, not to ReProAgent.
 - Measured pace before these changes: ~18 minutes per bug (single agent 4.1, reactive blackboard
   6.9, scoring 6.7, all sequential).
+
+## Amendment 2 (2026-11-28, during the run, user decision): sympy environment mismatch
+
+- **Finding:** on SWT-bench's sympy environments tests run through sympy's own `bin/test` and pytest
+  is not installed. Our agents' tests begin with `import pytest` (our own pipeline installs pytest),
+  so the file fails to import and no test runs: 27 single-agent and 26 reactive-blackboard sympy
+  bugs (ReProAgent: 0) by 2026-11-28. On the 17 development sympy bugs our label calls 13 tests L4
+  while the harness gives S to 4 (single) and 6 (reactive).
+- **Primary result unchanged:** the official S, as scored, is the evaluation's result (by SWT-bench's
+  rules a test must run in the repository's own setup). The cause is reported with it.
+- **Sensitivity analysis (secondary, labelled):** our sympy tests re-scored with a fixed mechanical
+  adapter prepended (`SYMPY_PYTEST_ADAPTER` in `scripts/20_final_eval.py`): when pytest is missing,
+  `import pytest` resolves to sympy's own test helpers; the test is unchanged. Systems
+  `single_adapt` / `rbb_adapt`, own run ids, every sympy bug in the 276, after the main run.
+- **Limitation to report:** the agents' test environment did not match the benchmark's for sympy.

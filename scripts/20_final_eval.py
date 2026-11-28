@@ -63,8 +63,33 @@ SYSTEMS = {
     "reproagent": ("final-reproagent-v1", "ReProAgent", []),
     # studies/multi-test: the multi-test BRTs, scored with the same harness on the dev bugs
     "multi": ("mt-multi-v1", "tdbf__multi-gpt-5-mini", ["mt-brt"]),
+    # plan amendment 2 (sensitivity analysis, never the primary result): our sympy tests with
+    # the pytest adapter prepended, scored under their own run ids
+    "single_adapt": ("final-single-adapt-v1", "tdbf__single-adapt-gpt-5-mini",
+                     ["final-single", "v2-base", "proc-dev-baseline"]),
+    "rbb_adapt": ("final-rbb-adapt-v1", "tdbf__rbb-adapt-gpt-5-mini",
+                  ["final-rbb", "rbb-fresh", "rbb-dev30"]),
 }
-OURS = ("single", "rbb", "multi")
+OURS = ("single", "rbb", "multi", "single_adapt", "rbb_adapt")
+ADAPTED = ("single_adapt", "rbb_adapt")
+
+# Plan amendment 2: SWT-bench's sympy environments run tests with sympy's own bin/test and have
+# no pytest, so a test that starts with `import pytest` fails to import. The adapter makes that
+# import resolve to sympy's own test helpers (raises, XFAIL, skip, ...) when pytest is missing;
+# the test itself is unchanged. Applied only to sympy, only for the *_adapt systems.
+SYMPY_PYTEST_ADAPTER = (
+    "# --- tdbf adapter (final-eval plan amendment 2): use sympy's test helpers when the\n"
+    "# --- environment has no pytest; the test below is unchanged.\n"
+    "try:\n"
+    "    import pytest  # noqa: F401\n"
+    "except ImportError:\n"
+    "    import sys as _tdbf_sys\n"
+    "    try:\n"
+    "        from sympy.testing import pytest as _tdbf_pytest\n"
+    "    except ImportError:\n"
+    "        from sympy.utilities import pytest as _tdbf_pytest\n"
+    "    _tdbf_sys.modules['pytest'] = _tdbf_pytest\n"
+    "# --- end of adapter\n")
 DEFAULT_SYSTEMS = ("single", "rbb", "reproagent")
 _PROC_REF = "agent/procedure:results.jsonl"  # proc-dev-baseline lives on that branch
 
@@ -127,11 +152,13 @@ def tests_of(system: str, recs: list[dict]) -> dict[str, dict]:
     return out
 
 
-def prediction(repo: str, test_code: str, model_name: str, iid: str) -> dict:
+def prediction(repo: str, test_code: str, model_name: str, iid: str, adapt: bool = False) -> dict:
     spec = brt_run_spec(repo, test_code)
     sub = SWT_PLACEMENT.get(repo)
     if sub:
         spec.files = {f"{sub}/{Path(p).name}": c for p, c in spec.files.items()}
+    if adapt and repo == "sympy/sympy":
+        spec.files = {p: SYMPY_PYTEST_ADAPTER + c for p, c in spec.files.items()}
     patch = "".join(make_test_patch(p, c) for p, c in spec.files.items()) if test_code.strip() else ""
     return {"instance_id": iid, "model_name_or_path": model_name, "model_patch": patch}
 
@@ -149,7 +176,8 @@ def write_predictions(ids: list[str], systems=DEFAULT_SYSTEMS) -> dict[str, Path
             for iid in ids:
                 t = tests.get(iid)
                 if t and t["test_code"].strip():
-                    f.write(json.dumps(prediction(t["repo"], t["test_code"], model, iid)) + "\n")
+                    f.write(json.dumps(prediction(t["repo"], t["test_code"], model, iid,
+                                                  adapt=system in ADAPTED)) + "\n")
         paths[system] = path
     if "reproagent" not in systems:
         return paths
@@ -301,7 +329,7 @@ def do_bug(iid: str, args, dev: set[str]) -> None:
     if not had_local:
         sh(["docker", "tag", registry_image(iid), local_image(iid)], check=True)
     try:
-        if iid not in dev:
+        if iid not in dev and args.set == "clean":
             run_agents(iid, args)
         preds = write_predictions([iid], args.systems)
         started = score(iid, preds)
@@ -311,7 +339,7 @@ def do_bug(iid: str, args, dev: set[str]) -> None:
                 f.write(json.dumps(v) + "\n")
         print("  verdicts: " + ", ".join(f"{v['system']}={v['S']}" for v in verdicts), flush=True)
     finally:
-        if not args.keep_images and iid not in dev:
+        if not args.keep_images and (iid not in dev or args.set == "sympy-adapt"):
             if not had_local:
                 sh(["docker", "rmi", local_image(iid)], capture_output=True)
             if not had_registry:
@@ -326,7 +354,9 @@ def done(iid: str, have: dict, systems) -> bool:
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--set", choices=["clean", "dev"], required=True)
+    ap.add_argument("--set", choices=["clean", "dev", "sympy-adapt"], required=True,
+                    help="sympy-adapt: re-score our sympy tests with the pytest adapter "
+                         "(plan amendment 2); use with --systems single_adapt rbb_adapt")
     ap.add_argument("--ids", nargs="*", default=[])
     ap.add_argument("--limit", type=int, default=0)
     ap.add_argument("--max-usd", type=float, default=30.0, help="agents' total cost cap")
@@ -344,7 +374,10 @@ def main() -> int:
     sample = json.loads(SAMPLE.read_text())
     dev = set(sample["development_ids"])
     (SAMPLE.parent / "clean_ids.json").write_text(json.dumps({"instance_ids": sample["clean_ids"]}))
-    pool = sample["clean_ids"] if args.set == "clean" else sample["development_ids"]
+    pool = {"clean": sample["clean_ids"], "dev": sample["development_ids"],
+            "sympy-adapt": [i for i in sample["instance_ids"] if i.startswith("sympy__")]}[args.set]
+    if args.set == "sympy-adapt" and not set(args.systems) <= set(ADAPTED):
+        raise SystemExit("--set sympy-adapt scores only --systems single_adapt rbb_adapt")
     ids = [i for i in (args.ids or pool) if i in pool]
     have = stored()
     todo = [i for i in ids if not done(i, have, args.systems)]
