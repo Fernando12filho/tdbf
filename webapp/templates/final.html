@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+{% block title %}Final evaluation — TDBF{% endblock %}
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center mb-2">
+  <h1 class="h3 mb-0">Final evaluation: TDBF vs ReProAgent</h1>
+  <span class="text-muted small">SWT-bench Lite · same model (GPT-5-mini) · same scorer</span>
+</div>
+<div class="alert alert-secondary small mb-4">
+  TDBF's <strong>single test-writing agent</strong> and its <strong>reactive blackboard</strong>
+  (three cheap scout agents and the test writer sharing findings on a board) against
+  <strong>ReProAgent</strong>, whose published GPT-5-mini tests we re-scored with the same official
+  SWT-bench harness, on the same images. A test is valid (<strong>S</strong>, strict success) if it
+  fails on the buggy code, passes once the real fix is applied, and no test fails after the fix.
+  The <strong>clean</strong> bugs were never used to develop anything; the plan and its comparison
+  rule were fixed before the run (studies/final-eval/plan.md). Bugs where the real fix itself fails
+  in the harness are excluded for every system.
+</div>
+
+{% macro view_tables(v, cov=True) %}
+<div class="row g-4">
+  <div class="col-lg-5">
+    <table class="table table-sm small align-middle">
+      <thead class="table-light"><tr><th>System</th><th class="text-end">Valid tests (S)</th>
+        {% if cov %}<th class="text-end">Fix coverage</th>{% endif %}</tr></thead>
+      <tbody>
+      {% for r in v.rows %}
+        <tr><td><span class="fw-semibold">{{ r.name }}</span><br><span class="text-muted">{{ r.model }}</span></td>
+          <td class="text-end fw-semibold">{{ r.S }} <span class="text-muted fw-normal">({{ '%.1f'|format(100*r.rate) }}%)</span></td>
+          {% if cov %}<td class="text-end">{{ '%.2f'|format(r.cov) if r.cov is not none else '—' }}</td>{% endif %}</tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    <div class="text-muted small">{{ v.valid }} valid of {{ v.n }} bugs{% if v.gold_broken %};
+      excluded (real fix fails in the harness): {{ v.gold_broken|join(', ') }}{% endif %}.</div>
+  </div>
+  <div class="col-lg-7">
+    <table class="table table-sm small align-middle">
+      <thead class="table-light"><tr><th>Comparison (bug by bug)</th><th class="text-end">only first</th>
+        <th class="text-end">only second</th><th class="text-end">difference</th><th>95% CI</th>
+        <th class="text-end">McNemar p</th></tr></thead>
+      <tbody>
+      {% for p in v.pairs %}
+        <tr {% if p.p is not none and p.p < 0.05 %}class="table-success"{% endif %}>
+          <td>{{ p.a }} vs {{ p.b }}</td><td class="text-end">{{ p.x }}</td><td class="text-end">{{ p.y }}</td>
+          <td class="text-end fw-semibold">{{ '%+.1f'|format(100*p.diff) }} pts</td>
+          <td>[{{ '%+.1f'|format(100*p.lo) }}, {{ '%+.1f'|format(100*p.hi) }}]</td>
+          <td class="text-end">{{ '%.3f'|format(p.p) if p.p is not none else '—' }}</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endmacro %}
+
+{% macro repo_table(v) %}
+<table class="table table-sm small align-middle">
+  <thead class="table-light"><tr><th>Repository</th><th class="text-end">Bugs</th>
+    <th class="text-end">Single agent</th><th class="text-end">Reactive blackboard</th><th class="text-end">ReProAgent</th></tr></thead>
+  <tbody>
+  {% for name, r in v.repos %}
+    <tr><td>{{ name }}</td><td class="text-end">{{ r.n }}</td><td class="text-end">{{ r.single }}</td>
+      <td class="text-end">{{ r.rbb }}</td><td class="text-end">{{ r.reproagent }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endmacro %}
+
+<h2 class="h5 mb-2">1 · Official result <span class="text-muted fw-normal small">226 clean bugs · primary</span></h2>
+{{ view_tables(res.official_clean) }}
+
+<div class="alert alert-warning small my-3">
+  <strong>Why sympy drags our numbers down.</strong> SWT-bench runs sympy's tests with sympy's own
+  <code>bin/test</code>, and those environments have no pytest. Our agents' tests start with
+  <code>import pytest</code> (our own pipeline installs pytest, so the agents never saw the problem),
+  so on sympy most of our test files fail to import and no test runs. ReProAgent's tests use
+  sympy's own helpers. By the benchmark's rules these count as failures, and the official result
+  above keeps them. Section 3 shows the same verdicts with that mismatch removed.
+</div>
+
+<h2 class="h5 mb-2 mt-4">2 · By repository <span class="text-muted fw-normal small">official, 226 clean</span></h2>
+<div class="row"><div class="col-lg-7">{{ repo_table(res.official_clean) }}</div></div>
+
+<h2 class="h5 mb-2 mt-4">3 · Sensitivity analysis: sympy with the pytest adapter <span class="text-muted fw-normal small">secondary, labelled</span></h2>
+<p class="small text-muted mb-2">Our two systems' {{ res.sympy_adapted }} sympy tests re-scored with one fixed block
+prepended that makes <code>import pytest</code> resolve to sympy's own test helpers when pytest is
+missing; the tests are otherwise unchanged and scored under their own run ids. ReProAgent's verdicts
+are unchanged; every non-sympy verdict is the official one.</p>
+{{ view_tables(res.adapted_clean, cov=False) }}
+<div class="row mt-2"><div class="col-lg-7">{{ repo_table(res.adapted_clean) }}</div></div>
+
+<h2 class="h5 mb-2 mt-4">4 · All 276 bugs <span class="text-muted fw-normal small">incl. the 50 development bugs · comparable with the SWT-bench leaderboard</span></h2>
+<div class="small fw-semibold mb-1">Official</div>
+{{ view_tables(res.official_all) }}
+<div class="small fw-semibold mb-1 mt-2">With the sympy adapter</div>
+{{ view_tables(res.adapted_all, cov=False) }}
+
+<h2 class="h5 mb-2 mt-4">5 · Cost</h2>
+<table class="table table-sm small w-auto">
+  <thead class="table-light"><tr><th>System</th><th class="text-end">Bugs</th><th class="text-end">Total</th><th class="text-end">Per bug</th></tr></thead>
+  <tbody>
+    <tr><td>Single agent</td><td class="text-end">{{ res.cost.single[1] }}</td><td class="text-end">${{ '%.2f'|format(res.cost.single[0]) }}</td>
+      <td class="text-end">${{ '%.3f'|format(res.cost.single[0] / res.cost.single[1]) if res.cost.single[1] else '—' }}</td></tr>
+    <tr><td>Reactive blackboard</td><td class="text-end">{{ res.cost.rbb[1] }}</td><td class="text-end">${{ '%.2f'|format(res.cost.rbb[0]) }}</td>
+      <td class="text-end">${{ '%.3f'|format(res.cost.rbb[0] / res.cost.rbb[1]) if res.cost.rbb[1] else '—' }}</td></tr>
+    <tr class="text-muted"><td>ReProAgent</td><td class="text-end">—</td><td class="text-end">—</td><td class="text-end">$0.14 (as reported in its paper)</td></tr>
+  </tbody>
+</table>
+
+<div class="card border-0 bg-light mb-4"><div class="card-body small">
+  <div class="fw-semibold mb-1">How to read this</div>
+  <ul class="mb-0">
+    <li>Same model, same bugs, same scorer: the only difference between the systems is the
+        architecture. Our scorer reproduces ReProAgent's own published verdicts on 48/48 of the
+        development bugs where both exist.</li>
+    <li>The reactive blackboard writes significantly more valid tests than the single agent with the
+        same writer model, and ties ReProAgent in the official result at less than half its reported
+        cost per bug; with the sympy environment mismatch removed it leads ReProAgent clearly.</li>
+    <li>The sympy result is a limitation of our pipeline (the agents' test environment did not match
+        the benchmark's), reported with the official numbers rather than hidden.</li>
+  </ul>
+</div></div>
+{% endblock %}

@@ -16,6 +16,7 @@ from flask import (
 )
 
 import architectures as arch_data
+import final_eval
 import db
 import glossary
 import research_data
@@ -173,6 +174,14 @@ def development():
             not in tdbf_metrics.EXPERIMENT_RUN_GROUPS]
     return render_template("development.html", rep=tdbf_metrics.build_report(recs),
                            glossary_sections=glossary.DEVELOPMENT_SECTIONS)
+
+
+@app.route("/final")
+def final():
+    """The final evaluation against ReProAgent on SWT-bench Lite (webapp/final_eval.py; live
+    from studies/final-eval/results/verdicts.jsonl): official result and the sympy
+    pytest-adapter sensitivity analysis."""
+    return render_template("final.html", res=final_eval.build())
 
 
 @app.route("/architectures")
