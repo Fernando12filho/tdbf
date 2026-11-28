@@ -42,10 +42,17 @@ def _verdicts() -> dict:
     return out
 
 
-def _view(V: dict, ids: list[str], adapted: bool) -> dict:
+def _view(V: dict, ids: list[str], adapted: bool, mode: str | None = None) -> dict:
+    """mode: None/'adapt' (the adapter, amendment 2) or 'fix' (the sympy rerun in the
+    benchmark's environment, amendment 3; only bugs whose rerun is scored)."""
+    mode = mode or ("adapt" if adapted else None)
+    if mode == "fix":  # compare only where both reruns exist, so it is like for like
+        ids = [i for i in ids if not i.startswith("sympy__") or
+               ((i, "single_fix") in V and (i, "rbb_fix") in V)]
+
     def S(sy, i):
-        if adapted and sy in ("single", "rbb") and i.startswith("sympy__"):
-            sy = sy + "_adapt"
+        if mode and sy in ("single", "rbb") and i.startswith("sympy__"):
+            sy = sy + ("_adapt" if mode == "adapt" else "_fix")
         v = V.get((i, sy))
         return bool(v and v.get("S"))
 
@@ -103,6 +110,10 @@ def build() -> dict:
         "official_all": _view(V, allb, False),
         "adapted_clean": _view(V, clean, True),
         "adapted_all": _view(V, allb, True),
+        "fixed_clean": _view(V, clean, False, "fix"),
+        "fixed_all": _view(V, allb, False, "fix"),
+        "sympy_fixed": sum(1 for (i, s) in V if s == "single_fix"),
+        "sympy_total": sum(1 for i in allb if i.startswith("sympy__")),
         "cost": {"single": cost["final-single"], "rbb": cost["final-rbb"]},
         "sympy_adapted": sum(1 for (i, s) in V if s == "single_adapt"),
     }

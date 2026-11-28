@@ -17,6 +17,7 @@ from flask import (
 
 import architectures as arch_data
 import final_eval
+import findings as findings_data
 import db
 import glossary
 import research_data
@@ -174,6 +175,12 @@ def development():
             not in tdbf_metrics.EXPERIMENT_RUN_GROUPS]
     return render_template("development.html", rep=tdbf_metrics.build_report(recs),
                            glossary_sections=glossary.DEVELOPMENT_SECTIONS)
+
+
+@app.route("/findings")
+def findings():
+    """What the research found, each finding with live numbers (webapp/findings.py)."""
+    return render_template("findings.html", **findings_data.build(RESULTS_FILE))
 
 
 @app.route("/final")

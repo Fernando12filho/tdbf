@@ -89,6 +89,14 @@ are unchanged; every non-sympy verdict is the official one.</p>
 {{ view_tables(res.adapted_clean, cov=False) }}
 <div class="row mt-2"><div class="col-lg-7">{{ repo_table(res.adapted_clean) }}</div></div>
 
+<h2 class="h5 mb-2 mt-4">3b · Sympy rerun in the benchmark's environment <span class="text-muted fw-normal small">corrected system run · {{ res.sympy_fixed }} of {{ res.sympy_total }} sympy bugs rerun</span></h2>
+<p class="small text-muted mb-2">The stronger check (plan amendment 3): both of our systems rerun on the sympy bugs with
+their test environment matching the benchmark's (sympy's <code>bin/test</code>, no pytest), so the agents see the
+same thing the benchmark will; their new tests are scored officially, with no adapter. Sympy bugs not yet
+rerun are left out of this view until they are.</p>
+{{ view_tables(res.fixed_clean, cov=False) }}
+<div class="row mt-2"><div class="col-lg-7">{{ repo_table(res.fixed_clean) }}</div></div>
+
 <h2 class="h5 mb-2 mt-4">4 · All 276 bugs <span class="text-muted fw-normal small">incl. the 50 development bugs · comparable with the SWT-bench leaderboard</span></h2>
 <div class="small fw-semibold mb-1">Official</div>
 {{ view_tables(res.official_all) }}

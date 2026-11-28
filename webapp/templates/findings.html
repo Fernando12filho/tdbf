@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+{% block title %}Findings — TDBF{% endblock %}
+{% block content %}
+{% macro pct(r) %}{{ '%.1f'|format(100*r) }}%{% endmacro %}
+{% macro pval(p) %}{{ '%.3f'|format(p) if p is not none else '—' }}{% endmacro %}
+
+<div class="d-flex justify-content-between align-items-center mb-2">
+  <h1 class="h3 mb-0">What the research found</h1>
+  <span class="text-muted small">live from the run stores · details on Results, Architectures and Final eval</span>
+</div>
+<div class="alert alert-secondary small mb-4">
+  <strong>TDBF</strong> (test-driven bug fixing): an agent reads a GitHub issue, writes a bug-reproduction
+  test that fails on the buggy code (checked by running it: the <em>gold-free gate</em>, which never sees the
+  real fix), then a second agent fixes the code until that test passes. The research asked whether writing the
+  test first helps fixing (RQ1), which pipeline designs write better tests (RQ2), and how open and cheap models
+  fare (RQ3). Each study fixed its comparison rule before running.
+</div>
+
+<!-- headline -->
+<div class="row g-3 mb-4">
+  <div class="col-md-4"><div class="card h-100 border-success"><div class="card-body">
+    <div class="small text-muted">Final evaluation · 224 clean SWT-bench Lite bugs · official</div>
+    <div class="h4 mb-0">{{ pct(o.rbb.rate) }} vs {{ pct(o.reproagent.rate) }}</div>
+    <div class="small">Reactive blackboard ties <strong>ReProAgent</strong> (same model, same scorer), at
+      ${{ '%.3f'|format(final.cost.rbb[0]/final.cost.rbb[1]) }} per bug against its reported $0.14.</div>
+  </div></div></div>
+  <div class="col-md-4"><div class="card h-100 border-success"><div class="card-body">
+    <div class="small text-muted">Multi-agent vs single agent · same writer model</div>
+    <div class="h4 mb-0">{{ '%+.1f'|format(100*o_rbb_single.diff) }} pts <span class="small text-muted">p = {{ pval(o_rbb_single.p) }}</span></div>
+    <div class="small">The reactive blackboard writes significantly more valid tests than TDBF's single agent
+      ({{ o.rbb.S }} vs {{ o.single.S }}).</div>
+  </div></div></div>
+  <div class="col-md-4"><div class="card h-100 border-warning"><div class="card-body">
+    <div class="small text-muted">Environment fidelity · sympy</div>
+    <div class="h4 mb-0">pytest missing</div>
+    <div class="small">Most of our sympy tests failed only because the benchmark's sympy environments have no
+      pytest. Fixed with an adapter: {{ pct(a.rbb.rate) }} vs ReProAgent {{ pct(a.reproagent.rate) }};
+      the rerun in the right environment is in progress.</div>
+  </div></div></div>
+</div>
+
+<h2 class="h5 mb-3">Findings</h2>
+<ol class="small">
+  <li class="mb-3"><strong>Writing the test first does not by itself make the fixer resolve more bugs (RQ1).</strong>
+    On {{ rq1.n }} paired SWE-bench Lite bugs (open-weight nemotron-3-super), test-first resolved {{ rq1.tf }} and a
+    matched reactive fixer {{ rq1.rx }} ({{ rq1.tf_only }} vs {{ rq1.rx_only }} discordant, McNemar p = {{ pval(rq1.p) }}).
+    The direction favours test-first; the evidence does not support a claim. (<a href="/results">Results</a>)</li>
+
+  <li class="mb-3"><strong>A passing reproduction test is necessary, not sufficient (the verification gap).</strong>
+    The dominant fix failure is a fix that passes its own valid test and still does not resolve the bug. And about
+    half of the wrong tests follow the issue exactly and disagree only with the benchmark's chosen fix, which no
+    gold-free check can detect. (<a href="/architectures">Architectures</a>, gate-2 analysis)</li>
+
+  <li class="mb-3"><strong>Small development sets could not tell designs apart; 224 clean bugs could.</strong>
+    Five test-writing designs tied the single agent on 20–50 development bugs (procedure agent, scouts v1/v2,
+    blackboard, reactive blackboard). On the 224 clean bugs the reactive blackboard beat the single agent by
+    {{ '%+.1f'|format(100*o_rbb_single.diff) }} points (CI [{{ '%+.1f'|format(100*o_rbb_single.lo) }}, {{ '%+.1f'|format(100*o_rbb_single.hi) }}],
+    p = {{ pval(o_rbb_single.p) }}): the development studies were underpowered, not proof of no effect.
+    (<a href="/architectures">Architectures</a>, <a href="/final">Final eval</a>)</li>
+
+  <li class="mb-3"><strong>How agents share work matters more than how many there are.</strong>
+    Scouts that work alone and hand over a brief (v1, v2) did not help; scouts and writer sharing findings on a
+    board while they work, with problems routed back to the scouts (the reactive blackboard), is the design that
+    beat the single agent. A plain board the writer could ignore was used lightly.</li>
+
+  <li class="mb-3"><strong>Cheap models can do the scouting.</strong> gpt-5-nano scouts with a gpt-5-mini writer
+    cut the scouts' cost about 2.5× with no loss (MASAI's open question on per-agent models), and the whole reactive
+    blackboard costs ${{ '%.3f'|format(final.cost.rbb[0]/final.cost.rbb[1]) }} per bug.</li>
+
+  <li class="mb-3"><strong>The tied state of the art.</strong> Same model (GPT-5-mini), same 224 bugs, same
+    official SWT-bench harness, ReProAgent's published tests re-scored by us (our scorer matches its own verdicts on
+    48/48): reactive blackboard {{ o.rbb.S }}, ReProAgent {{ o.reproagent.S }}, single agent {{ o.single.S }}.
+    (<a href="/final">Final eval</a>)</li>
+
+  <li class="mb-3"><strong>Environment fidelity is part of the result.</strong> Our agents tested with pytest; the
+    benchmark's sympy environments have none, so most of our sympy tests never ran (official: single {{ o.single.S }},
+    blackboard {{ o.rbb.S }}). With an adapter the gap disappears ({{ pct(a.rbb.rate) }} / {{ pct(a.single.rate) }} vs
+    ReProAgent {{ pct(a.reproagent.rate) }}); the honest test, rerunning our agents in the benchmark's environment, is
+    under way ({{ final.sympy_fixed }} of {{ final.sympy_total }} sympy bugs; current view {{ f.rbb.S }} / {{ f.single.S }} vs
+    {{ f.reproagent.S }} on {{ f_valid }} bugs).</li>
+
+  <li class="mb-3"><strong>More tests per bug is not better.</strong> Letting the agent write a main test plus
+    related cases (it chose 1.6 on average) lowered strict success (24 vs 29 of 50) and did not raise coverage of
+    the fix.</li>
+
+  <li class="mb-3"><strong>Open-weight models (RQ3).</strong> Small local models could call tools but not sustain the
+    loop to a valid submission; the hosted open-weight nemotron-3-super carried the RQ1 experiment.</li>
+</ol>
+
+<h2 class="h5 mb-2 mt-4">Limits of these results</h2>
+<ul class="small">
+  <li>One run per bug for every system (as ReProAgent), so run-to-run variation is not measured.</li>
+  <li>One benchmark (SWT-bench Lite, Python only) and one model family for the final comparison; ReProAgent's
+      GPT-5-mini version and reasoning effort are not stated in its paper.</li>
+  <li>Three pairwise comparisons; the multi-agent vs single-agent result (p = {{ pval(o_rbb_single.p) }}) survives a Holm
+      correction, the others are reported as estimates with intervals.</li>
+  <li>The sympy adapter and rerun are corrections made after seeing the results (plan amendments 2–3); the official
+      result stays primary.</li>
+  <li>Judge v2's rules were derived from development bugs; the clean bugs were not used to develop anything.</li>
+</ul>
+
+{% endblock %}
