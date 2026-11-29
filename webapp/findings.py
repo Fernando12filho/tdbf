@@ -51,4 +51,23 @@ def build(results_file: Path) -> dict:
         "o_rbb_repro": pair(oc, "Reactive blackboard", "ReProAgent"),
         "o_single_repro": pair(oc, "Single agent", "ReProAgent"),
         "f_valid": fc["valid"],
+        # the three views of the main comparison, in the order they are presented
+        "views": [
+            {"key": "official", "title": "1 · All clean bugs, as officially scored",
+             "tag": "primary result", "view": oc,
+             "note": "Every system exactly as it ran, scored by the official SWT-bench harness."},
+            {"key": "nosympy", "title": "2 · Clean bugs without the environment problem",
+             "tag": "official verdicts, sympy repository left out for every system",
+             "view": fe["official_nosympy"],
+             "note": "The environment problem exists only in the sympy repository, so the whole "
+                     "repository is left out for all three systems (not only the bugs where our "
+                     "tests failed, which would choose bugs by our own outcome). Nothing here was "
+                     "rerun or changed."},
+            {"key": "fixed", "title": "3 · All clean bugs, with the environment fixed",
+             "tag": "corrected system, after seeing the results", "view": fc,
+             "note": "Our two systems rerun on sympy in the benchmark's own setup (sympy's bin/test, "
+                     "no pytest) and scored officially; every other verdict is the official one, "
+                     "ReProAgent's unchanged."},
+        ],
+        "pair_of": lambda view, a, b: next(p for p in view["pairs"] if p["a"] == a and p["b"] == b),
     }
