@@ -66,44 +66,49 @@
 </table>
 {% endmacro %}
 
-<h2 class="h5 mb-2">1 · Official result <span class="text-muted fw-normal small">226 clean bugs · primary</span></h2>
+<h2 class="h5 mb-1">1 · All clean bugs, as officially scored <span class="text-muted fw-normal small">primary · 226 clean bugs</span></h2>
+<p class="small text-muted mb-2">Every system exactly as it ran, scored by the official harness.</p>
 {{ view_tables(res.official_clean) }}
 
 <div class="alert alert-warning small my-3">
-  <strong>Why sympy drags our numbers down.</strong> SWT-bench runs sympy's tests with sympy's own
-  <code>bin/test</code>, and those environments have no pytest. Our agents' tests start with
-  <code>import pytest</code> (our own pipeline installs pytest, so the agents never saw the problem),
-  so on sympy most of our test files fail to import and no test runs. ReProAgent's tests use
-  sympy's own helpers. By the benchmark's rules these count as failures, and the official result
-  above keeps them. Section 3 shows the same verdicts with that mismatch removed.
+  <strong>The environment problem.</strong> SWT-bench runs sympy's tests with sympy's own
+  <code>bin/test</code>, and those environments have no pytest. Our agents' tests started with
+  <code>import pytest</code> (our own pipeline installed pytest, so the agents never saw the problem), so on sympy most
+  of our test files failed to import and no test ran. ReProAgent's tests use sympy's own helpers. It affects only the
+  sympy repository. Table 2 leaves that repository out for every system; table 3 shows our systems rerun in the
+  benchmark's environment.
 </div>
 
-<h2 class="h5 mb-2 mt-4">2 · By repository <span class="text-muted fw-normal small">official, 226 clean</span></h2>
-<div class="row"><div class="col-lg-7">{{ repo_table(res.official_clean) }}</div></div>
+<h2 class="h5 mb-1 mt-4">2 · Clean bugs without the environment problem <span class="text-muted fw-normal small">226 clean bugs minus the sympy repository</span></h2>
+<p class="small text-muted mb-2">The whole sympy repository is left out for every system (not only the bugs where our
+tests failed to import, which would choose bugs by our own outcome). Every verdict here is the official one.</p>
+{{ view_tables(res.official_nosympy) }}
 
-<h2 class="h5 mb-2 mt-4">3 · Sensitivity analysis: sympy with the pytest adapter <span class="text-muted fw-normal small">secondary, labelled</span></h2>
-<p class="small text-muted mb-2">Our two systems' {{ res.sympy_adapted }} sympy tests re-scored with one fixed block
-prepended that makes <code>import pytest</code> resolve to sympy's own test helpers when pytest is
-missing; the tests are otherwise unchanged and scored under their own run ids. ReProAgent's verdicts
-are unchanged; every non-sympy verdict is the official one.</p>
-{{ view_tables(res.adapted_clean, cov=False) }}
-<div class="row mt-2"><div class="col-lg-7">{{ repo_table(res.adapted_clean) }}</div></div>
-
-<h2 class="h5 mb-2 mt-4">3b · Sympy rerun in the benchmark's environment <span class="text-muted fw-normal small">corrected system run · {{ res.sympy_fixed }} of {{ res.sympy_total }} sympy bugs rerun</span></h2>
-<p class="small text-muted mb-2">The stronger check (plan amendment 3): both of our systems rerun on the sympy bugs with
-their test environment matching the benchmark's (sympy's <code>bin/test</code>, no pytest), so the agents see the
-same thing the benchmark will; their new tests are scored officially, with no adapter. Sympy bugs not yet
-rerun are left out of this view until they are.</p>
+<h2 class="h5 mb-1 mt-4">3 · All clean bugs, with the environment fixed <span class="text-muted fw-normal small">corrected system · 226 clean bugs</span></h2>
+<p class="small text-muted mb-2">Both of our systems rerun on the sympy bugs ({{ res.sympy_fixed }} of {{ res.sympy_total }}) with their test
+environment matching the benchmark's (sympy's <code>bin/test</code>, no pytest), their new tests scored officially with no
+adapter; every other verdict is the official one, ReProAgent's unchanged. A correction made after seeing the results:
+table 1 stays the primary result.</p>
 {{ view_tables(res.fixed_clean, cov=False) }}
-<div class="row mt-2"><div class="col-lg-7">{{ repo_table(res.fixed_clean) }}</div></div>
 
-<h2 class="h5 mb-2 mt-4">4 · All 276 bugs <span class="text-muted fw-normal small">incl. the 50 development bugs · comparable with the SWT-bench leaderboard</span></h2>
+<h2 class="h5 mb-2 mt-4">4 · By repository <span class="text-muted fw-normal small">official, 226 clean</span></h2>
+<div class="row"><div class="col-lg-7">{{ repo_table(res.official_clean) }}</div></div>
+<div class="small fw-semibold mb-1">With the environment fixed</div>
+<div class="row"><div class="col-lg-7">{{ repo_table(res.fixed_clean) }}</div></div>
+
+<h2 class="h5 mb-2 mt-4">5 · Appendix: the sympy adapter <span class="text-muted fw-normal small">first check, before the rerun</span></h2>
+<p class="small text-muted mb-2">Before the rerun, our existing sympy tests were re-scored with one fixed block prepended that makes
+<code>import pytest</code> resolve to sympy's own test helpers. The rerun (table 3) is the stronger check; the adapter is kept
+for transparency.</p>
+{{ view_tables(res.adapted_clean, cov=False) }}
+
+<h2 class="h5 mb-2 mt-4">6 · All 276 bugs <span class="text-muted fw-normal small">incl. the 50 development bugs · comparable with the SWT-bench leaderboard</span></h2>
 <div class="small fw-semibold mb-1">Official</div>
 {{ view_tables(res.official_all) }}
-<div class="small fw-semibold mb-1 mt-2">With the sympy adapter</div>
-{{ view_tables(res.adapted_all, cov=False) }}
+<div class="small fw-semibold mb-1 mt-2">With the environment fixed</div>
+{{ view_tables(res.fixed_all, cov=False) }}
 
-<h2 class="h5 mb-2 mt-4">5 · Cost</h2>
+<h2 class="h5 mb-2 mt-4">7 · Cost</h2>
 <table class="table table-sm small w-auto">
   <thead class="table-light"><tr><th>System</th><th class="text-end">Bugs</th><th class="text-end">Total</th><th class="text-end">Per bug</th></tr></thead>
   <tbody>

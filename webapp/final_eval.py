@@ -67,8 +67,8 @@ def _view(V: dict, ids: list[str], adapted: bool, mode: str | None = None) -> di
                      "rate": n / len(ok) if ok else None,
                      "cov": sum(cov) / len(cov) if cov and not adapted else None})
     pairs = []
-    rng = random.Random(20261125)
     for a, b in PAIRS:
+        rng = random.Random(20261125)  # per comparison, as in the written analysis
         x = sum(S(a, i) and not S(b, i) for i in ok)
         y = sum(S(b, i) and not S(a, i) for i in ok)
         pr = [(S(a, i), S(b, i)) for i in ok]
@@ -110,6 +110,7 @@ def build() -> dict:
         "official_all": _view(V, allb, False),
         "adapted_clean": _view(V, clean, True),
         "adapted_all": _view(V, allb, True),
+        "official_nosympy": _view(V, [i for i in clean if not i.startswith("sympy__")], False),
         "fixed_clean": _view(V, clean, False, "fix"),
         "fixed_all": _view(V, allb, False, "fix"),
         "sympy_fixed": sum(1 for (i, s) in V if s == "single_fix"),
