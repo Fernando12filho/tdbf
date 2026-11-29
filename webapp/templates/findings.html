@@ -34,8 +34,8 @@
     <div class="small text-muted">Environment fidelity · sympy</div>
     <div class="h4 mb-0">pytest missing</div>
     <div class="small">Most of our sympy tests failed only because the benchmark's sympy environments have no
-      pytest. Fixed with an adapter: {{ pct(a.rbb.rate) }} vs ReProAgent {{ pct(a.reproagent.rate) }};
-      the rerun in the right environment is in progress.</div>
+      pytest. Rerun in the benchmark's environment: {{ pct(f.rbb.rate) }} vs ReProAgent {{ pct(f.reproagent.rate) }}
+      (+{{ '%.1f'|format(100*(f.rbb.rate - f.reproagent.rate)) }} pts).</div>
   </div></div></div>
 </div>
 
@@ -75,9 +75,10 @@
   <li class="mb-3"><strong>Environment fidelity is part of the result.</strong> Our agents tested with pytest; the
     benchmark's sympy environments have none, so most of our sympy tests never ran (official: single {{ o.single.S }},
     blackboard {{ o.rbb.S }}). With an adapter the gap disappears ({{ pct(a.rbb.rate) }} / {{ pct(a.single.rate) }} vs
-    ReProAgent {{ pct(a.reproagent.rate) }}); the honest test, rerunning our agents in the benchmark's environment, is
-    under way ({{ final.sympy_fixed }} of {{ final.sympy_total }} sympy bugs; current view {{ f.rbb.S }} / {{ f.single.S }} vs
-    {{ f.reproagent.S }} on {{ f_valid }} bugs).</li>
+    ReProAgent {{ pct(a.reproagent.rate) }}), and rerunning our agents in the benchmark's environment confirms it
+    ({{ final.sympy_fixed }} of {{ final.sympy_total }} sympy bugs rerun): reactive blackboard {{ f.rbb.S }}
+    ({{ pct(f.rbb.rate) }}), single agent {{ f.single.S }} ({{ pct(f.single.rate) }}), ReProAgent {{ f.reproagent.S }}
+    ({{ pct(f.reproagent.rate) }}) on {{ f_valid }} bugs. A correction after seeing the results; the official result stays primary.</li>
 
   <li class="mb-3"><strong>More tests per bug is not better.</strong> Letting the agent write a main test plus
     related cases (it chose 1.6 on average) lowered strict success (24 vs 29 of 50) and did not raise coverage of

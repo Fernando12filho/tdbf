@@ -144,3 +144,45 @@ verdicts are the official ones. **The official result above remains the evaluati
 - What a deployed TDBF would need: the agents' test environment must match the repository's own
   test setup (here: sympy's `bin/test`, no pytest). That is a limitation of this evaluation's
   pipeline, reported with the official numbers.
+
+---
+
+# Corrected system: sympy rerun in the benchmark's environment (amendment 3)
+
+Both of our systems rerun on all 71 sympy bugs with the agents' test environment matching the
+benchmark's (sympy's `bin/test`, no pytest installed, prompt told to use sympy's own test helpers);
+the new tests scored officially, with no adapter. 71/71 complete; 0 of 142 harness logs show a pytest
+import failure. Rerun cost $4.90. Non-sympy verdicts are the official ones; ReProAgent's unchanged.
+A corrected system run after seeing the results: **the official result above stays primary**.
+
+### SYMPY RERUN (corrected system), 226 clean: 224 valid
+| Reactive blackboard | 153 (68.3%) |
+| ReProAgent | 126 (56.2%) |
+| Single agent | 137 (61.2%) |
+| Reactive blackboard vs Single agent | 30 | 14 | +7.1% | [+1.8%, +12.9%] | 0.023 |
+| Reactive blackboard vs ReProAgent | 40 | 13 | +12.1% | [+5.8%, +18.3%] | 0.000 |
+| Single agent vs ReProAgent | 29 | 18 | +4.9% | [-1.3%, +10.7%] | 0.144 |
+
+### SYMPY RERUN (corrected system), 276 all: 274 valid
+| Reactive blackboard | 192 (70.1%) |
+| ReProAgent | 159 (58.0%) |
+| Single agent | 175 (63.9%) |
+| Reactive blackboard vs Single agent | 36 | 19 | +6.2% | [+0.7%, +11.7%] | 0.030 |
+| Reactive blackboard vs ReProAgent | 50 | 17 | +12.0% | [+6.6%, +17.9%] | 0.000 |
+| Single agent vs ReProAgent | 39 | 23 | +5.8% | [+0.4%, +11.3%] | 0.056 |
+
+### sympy, clean (54 valid): official / adapter / rerun
+| Single agent | 5 | 37 | 34 |
+| Reactive blackboard | 10 | 37 | 37 |
+| ReProAgent | 31 |
+
+cost {'final-single': 6.52, 'final-rbb': 14.51, 'final-single-fix': 1.19, 'final-rbb-fix': 3.71} total 25.93
+
+## Reading (corrected system)
+
+- The rerun confirms the adapter: our agents' own tests, written in the right environment, are valid
+  on 34 / 37 of the 54 clean sympy bugs (adapter 37 / 37; official 5 / 10; ReProAgent 31).
+- On the 224 clean bugs: **reactive blackboard 68.3%, single agent 61.2%, ReProAgent 56.2%**.
+  Reactive blackboard vs ReProAgent **+12.1 points**, 40 vs 13 discordant, CI [+5.8, +18.3], p < 0.001;
+  reactive vs single +7.1 (p = 0.023); single vs ReProAgent +4.9 (p = 0.14).
+- The multi-agent vs single-agent result holds in both the official and the corrected system.
