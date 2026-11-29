@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block title %}Cost — TDBF{% endblock %}
+{% block content %}
+{% macro usd(x, d=3) %}{{ ('$%.' ~ d ~ 'f')|format(x) if x is not none else '—' }}{% endmacro %}
+
+<div class="d-flex justify-content-between align-items-center mb-2">
+  <h1 class="h3 mb-0">What it costs</h1>
+  <span class="text-muted small">Part 2 · test-writing agents</span>
+</div>
+<div class="alert alert-secondary small mb-4">
+  Our costs are what OpenRouter actually billed for every model call (its <code>usage.cost</code>), at OpenAI's
+  prices for GPT-5-mini and GPT-5-nano, on the final evaluation's {{ rows[0].n }} clean bugs. Other systems' costs are
+  <strong>as reported</strong> (ReProAgent's paper), not measured by us: how they were computed (token counts at list
+  price or a bill, with or without caching) is not stated. Same model, same price list, so a cheaper model cannot
+  explain a difference with ReProAgent; the difference is in how many and which tokens each design uses.
+</div>
+
+<h2 class="h5 mb-2">1 · Our systems</h2>
+<div class="table-responsive">
+<table class="table table-sm small align-middle">
+  <thead class="table-light"><tr><th>System</th><th>Models</th><th class="text-end">Bugs</th><th class="text-end">Total</th>
+    <th class="text-end">Per bug</th><th class="text-end">Valid tests (official)</th><th class="text-end">Per valid test (official)</th>
+    <th class="text-end">Per bug, env fixed</th><th class="text-end">Valid tests (env fixed)</th><th class="text-end">Per valid test (env fixed)</th></tr></thead>
+  <tbody>
+  {% for r in rows %}
+    <tr><td class="fw-semibold">{{ r.name }}</td><td>{{ r.model }}</td><td class="text-end">{{ r.n }}</td>
+      <td class="text-end">{{ usd(r.total, 2) }}</td><td class="text-end fw-semibold">{{ usd(r.per_bug) }}</td>
+      <td class="text-end">{{ r.S_official }}</td><td class="text-end">{{ usd(r.per_valid_official) }}</td>
+      <td class="text-end">{{ usd(r.corr_per_bug) }}</td><td class="text-end">{{ r.S_fixed }}</td>
+      <td class="text-end">{{ usd(r.per_valid_fixed) }}</td></tr>
+  {% endfor %}
+    <tr class="text-muted"><td>ReProAgent</td><td>GPT-5-mini</td><td class="text-end">{{ n_clean }}</td><td class="text-end">—</td>
+      <td class="text-end">$0.140 (reported)</td><td class="text-end">{{ repro_S }}</td>
+      <td class="text-end">≈ {{ usd(repro_per_valid) }}</td><td colspan="3" class="text-muted">its costs were not rerun</td></tr>
+  </tbody>
+</table>
+</div>
+<p class="small text-muted">"Env fixed" = the original runs on every repository except sympy plus the sympy reruns in the
+benchmark's own setup: what a system built right from the start would have paid. The reruns themselves cost
+{{ usd(rows[0].rerun_cost, 2) }} (single) and {{ usd(rows[1].rerun_cost, 2) }} (reactive). ReProAgent's per-valid-test figure is its
+reported per-bug cost × {{ n_clean }} bugs ÷ its {{ repro_S }} valid tests. All agents of the final evaluation together:
+{{ usd(grand_total, 2) }}.</p>
+
+<h2 class="h5 mb-2 mt-4">2 · Where the reactive blackboard's money goes</h2>
+<table class="table table-sm small w-auto">
+  <thead class="table-light"><tr><th>Part</th><th>Model</th><th class="text-end">Per bug</th><th class="text-end">Share</th></tr></thead>
+  <tbody>
+    {% set r = rows[1] %}
+    {% for label, model, v in [('Scouts (Template Generator, Edit Localizer, Issue Reproducer)', 'gpt-5-nano', r.scouts),
+                                ('Test writer', 'gpt-5-mini', r.writer), ('Judge (in the writer\'s loop)', 'gpt-5-mini', r.judge)] %}
+      <tr><td>{{ label }}</td><td>{{ model }}</td><td class="text-end">{{ usd(v) }}</td>
+        <td class="text-end">{{ '%.0f'|format(100 * v / r.per_bug) if r.per_bug else '—' }}%</td></tr>
+    {% endfor %}
+    <tr class="fw-semibold"><td>Total</td><td></td><td class="text-end">{{ usd(r.per_bug) }}</td><td class="text-end">100%</td></tr>
+  </tbody>
+</table>
+<p class="small text-muted">The single agent is the test writer alone: {{ usd(rows[0].per_bug) }} per bug.</p>
+
+<h2 class="h5 mb-2 mt-4">3 · Other systems, as reported</h2>
+<table class="table table-sm small w-auto">
+  <thead class="table-light"><tr><th>System</th><th>Model</th><th class="text-end">Per bug</th><th></th></tr></thead>
+  <tbody>
+  {% for name, model, c, group in reported %}
+    <tr><td>{{ name }}</td><td>{{ model }}</td><td class="text-end">${{ '%.2f'|format(c) }}</td>
+      <td>{% if group == 'same model' %}<span class="badge bg-primary">same model</span>{% endif %}</td></tr>
+  {% endfor %}
+    <tr class="table-warning"><td class="fw-semibold">Reactive blackboard (ours, billed)</td><td>gpt-5-nano + gpt-5-mini</td>
+      <td class="text-end fw-semibold">{{ usd(rows[1].per_bug, 3) }}</td><td></td></tr>
+    <tr class="table-warning"><td class="fw-semibold">Single agent (ours, billed)</td><td>gpt-5-mini</td>
+      <td class="text-end fw-semibold">{{ usd(rows[0].per_bug, 3) }}</td><td></td></tr>
+  </tbody>
+</table>
+<p class="small text-muted">Reported figures are quoted from ReProAgent's paper (its cost comparison); the benchmark and
+bug set each was averaged over may differ from ours.</p>
+{% endblock %}

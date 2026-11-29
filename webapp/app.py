@@ -16,7 +16,9 @@ from flask import (
 )
 
 import architectures as arch_data
+import cost as cost_data
 import final_eval
+import leaderboard as leaderboard_data
 import findings as findings_data
 import db
 import glossary
@@ -64,6 +66,25 @@ def _rate(num: int, denom: int) -> str:
 
 
 @app.route("/")
+def home():
+    """Overview of the research in two parts; Part 2 (test-writing agents) first."""
+    return render_template("home.html", **findings_data.build(RESULTS_FILE))
+
+
+@app.route("/leaderboard")
+def leaderboard():
+    """Our systems and ReProAgent next to other SWT-bench Lite systems' published per-bug
+    verdicts, in the three views of /final (webapp/leaderboard.py)."""
+    return render_template("leaderboard.html", **leaderboard_data.build())
+
+
+@app.route("/cost")
+def cost():
+    """Billed cost of our systems on the final evaluation, next to reported costs."""
+    return render_template("cost.html", **cost_data.build())
+
+
+@app.route("/dashboard")
 def index():
     stats = db.get_dashboard_stats()
     fix = db.get_fix_stats()

@@ -8,22 +8,29 @@
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
-  <nav class="navbar navbar-dark bg-dark mb-4">
-    <div class="container">
-      <a class="navbar-brand fw-bold" href="/">TDBF</a>
-      <div class="d-flex gap-3">
-        <a class="nav-link text-white" href="/">Dashboard</a>
-        <a class="nav-link text-white" href="/results">Results</a>
+  <nav class="navbar navbar-dark bg-dark mb-4 py-2">
+    <div class="container d-block">
+      <div class="d-flex flex-wrap align-items-center gap-3">
+        <a class="navbar-brand fw-bold me-2" href="/">TDBF</a>
+        <span class="text-secondary small text-uppercase">Part 2 · test-writing agents</span>
         <a class="nav-link text-white fw-semibold" href="/findings">Findings</a>
-        <a class="nav-link text-white fw-semibold" href="/final">Final eval</a>
-        <a class="nav-link text-white" href="/swt">SWT-bench</a>
-        <a class="nav-link text-white" href="/development">Development</a>
+        <a class="nav-link text-white" href="/final">Final eval</a>
+        <a class="nav-link text-white" href="/leaderboard">Leaderboard</a>
+        <a class="nav-link text-white" href="/cost">Cost</a>
         <a class="nav-link text-white" href="/architectures">Architectures</a>
-        <a class="nav-link text-white" href="/status">Status</a>
-        <a class="nav-link text-white" href="/research">Research</a>
-        <a class="nav-link text-white" href="/runs">Runs</a>
-        <a class="nav-link text-white" href="/docs">Docs</a>
-        <a class="nav-link text-white" href="/commands">Commands</a>
+      </div>
+      <div class="d-flex flex-wrap align-items-center gap-3 small mt-1">
+        <span class="text-secondary text-uppercase" style="margin-left: 4.2rem">Part 1 · test-first bug fixing</span>
+        <a class="nav-link text-white-50" href="/results">Results</a>
+        <a class="nav-link text-white-50" href="/swt">SWT-bench</a>
+        <a class="nav-link text-white-50" href="/development">Development</a>
+        <a class="nav-link text-white-50" href="/status">Status</a>
+        <a class="nav-link text-white-50" href="/research">Research</a>
+        <span class="text-secondary text-uppercase ms-3">Tools</span>
+        <a class="nav-link text-white-50" href="/dashboard">Runs dashboard</a>
+        <a class="nav-link text-white-50" href="/runs">Runs</a>
+        <a class="nav-link text-white-50" href="/docs">Docs</a>
+        <a class="nav-link text-white-50" href="/commands">Commands</a>
       </div>
     </div>
   </nav>

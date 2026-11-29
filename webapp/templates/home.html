@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}TDBF{% endblock %}
+{% block content %}
+{% macro pct(r) %}{{ '%.1f'|format(100*r) }}%{% endmacro %}
+
+<h1 class="h3 mb-2">TDBF: test-driven bug fixing with LLM agents</h1>
+<p class="text-muted mb-4">An agent reads a GitHub issue and writes a <strong>bug-reproduction test</strong> that fails on the
+buggy code, checked by running it (the <em>gold-free gate</em>: it never sees the real fix); a second agent then
+fixes the code until that test passes. The research has two parts.</p>
+
+<div class="card border-primary mb-4"><div class="card-body">
+  <div class="d-flex justify-content-between align-items-baseline">
+    <h2 class="h5 mb-1">Part 2 · Test-writing agents <span class="badge bg-primary align-middle">current</span></h2>
+    <a class="small" href="/findings">All findings →</a>
+  </div>
+  <p class="small text-muted mb-3">Which agent design writes the most valid reproduction tests? Five designs were developed
+  on small sets; the final one, the <strong>reactive blackboard</strong> (three cheap scout agents and the test writer
+  sharing findings on a board while they work), was evaluated against TDBF's single agent and the published state of
+  the art, <strong>ReProAgent</strong>, with the same model (GPT-5-mini), the same 224 clean SWT-bench Lite bugs and
+  the same official scorer.</p>
+  <div class="row g-3 mb-2">
+    {% for v in views %}
+    <div class="col-md-4"><div class="card h-100"><div class="card-body py-2 small">
+      <div class="fw-semibold mb-1">{{ v.title }}</div>
+      <div class="text-muted mb-1">{{ v.tag }}</div>
+      {% for r in v.view.rows|sort(attribute='S', reverse=True) %}
+        <div class="d-flex justify-content-between"><span>{{ r.name }}</span>
+          <span class="fw-semibold">{{ pct(r.rate) }}</span></div>
+      {% endfor %}
+    </div></div></div>
+    {% endfor %}
+  </div>
+  <div class="small">
+    <a href="/final">Final eval</a> (all tables) ·
+    <a href="/leaderboard">Leaderboard</a> (other SWT-bench systems) ·
+    <a href="/cost">Cost</a> (reactive blackboard ${{ '%.3f'|format(final.cost.rbb[0]/final.cost.rbb[1]) }} per bug vs ReProAgent's
+      reported $0.14) ·
+    <a href="/architectures">Architectures</a> (the designs developed on the way)
+  </div>
+</div></div>
+
+<div class="card mb-4"><div class="card-body">
+  <h2 class="h5 mb-1">Part 1 · Test-first bug fixing</h2>
+  <p class="small text-muted mb-2">Does writing the reproduction test <em>before</em> fixing help the fixer? On {{ rq1.n }} paired
+  SWE-bench Lite bugs with the open-weight nemotron-3-super, test-first resolved {{ rq1.tf }} and a matched reactive
+  fixer {{ rq1.rx }} (p = {{ '%.2f'|format(rq1.p) }}): the direction favours test-first, the evidence does not support a
+  claim. This part also built the gold-free gate, the fix agent and the evaluation infrastructure Part 2 uses.</p>
+  <div class="small">
+    <a href="/results">Results</a> (the paired experiment) ·
+    <a href="/swt">SWT-bench</a> (its tests re-scored) ·
+    <a href="/development">Development</a> ·
+    <a href="/status">Status</a> ·
+    <a href="/research">Research plan</a>
+  </div>
+</div></div>
+{% endblock %}

@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}Leaderboard comparison — TDBF{% endblock %}
+{% block content %}
+{% macro pval(p) %}{{ ('< 0.001' if p < 0.001 else '%.3f'|format(p)) if p is not none else '—' }}{% endmacro %}
+
+<div class="d-flex justify-content-between align-items-center mb-2">
+  <h1 class="h3 mb-0">Against the SWT-bench Lite leaderboard</h1>
+  <span class="text-muted small">Part 2 · test-writing agents</span>
+</div>
+<div class="alert alert-secondary small mb-4">
+  Our two systems and <strong>ReProAgent</strong> (same model, GPT-5-mini, re-scored by us) next to the other
+  SWT-bench Lite systems that published <strong>per-bug verdicts</strong>, on the same 224 clean bugs and in the same
+  three views as <a href="/final">Final eval</a>. The other systems' verdicts are <strong>as published</strong> (their
+  or the SWT-bench maintainers' harness run, not re-scored here) and they use <strong>different models</strong>, so a
+  difference against them mixes architecture and model: they place TDBF on the leaderboard, they are not a
+  controlled comparison. A bug a system has no verdict for counts as a failure, as on the leaderboard; the
+  "covered" column shows how many of the bugs each system was run on. Systems in SWT-bench's easier
+  reproduction-script mode (AEGIS, DevstralTestGen) are left out: a different task.
+</div>
+
+{% for v in views %}
+<h2 class="h5 mb-1 {% if not loop.first %}mt-4{% endif %}">{{ v.title }} <span class="text-muted fw-normal small">{{ v.n }} valid bugs</span></h2>
+{% if v.key == 'fixed' %}<p class="small text-muted mb-1">Only our two systems change here (rerun on sympy in the
+  benchmark's own setup); every other system's verdicts are the same as in table 1.</p>{% endif %}
+{% if v.key == 'nosympy' %}<p class="small text-muted mb-1">The sympy repository left out for every system; all
+  verdicts official.</p>{% endif %}
+<div class="table-responsive">
+<table class="table table-sm small align-middle">
+  <thead class="table-light"><tr><th>System</th><th>Model</th><th class="text-end">Valid tests (S)</th>
+    <th class="text-end">Covered</th><th class="text-end">Reactive blackboard only</th>
+    <th class="text-end">This system only</th><th class="text-end">Reactive blackboard − this</th><th>95% interval</th>
+    <th class="text-end">p</th><th>Note</th></tr></thead>
+  <tbody>
+  {% for r in v.rows|sort(attribute='S', reverse=True) %}
+    <tr class="{{ 'table-warning' if r.group == 'ours' else ('' if r.group == 'same model' else 'text-muted') }}">
+      <td class="fw-semibold">{{ r.name }}{% if r.group == 'same model' %} <span class="badge bg-primary">same model</span>{% endif %}</td>
+      <td>{{ r.model }}</td>
+      <td class="text-end fw-semibold">{{ r.S }} <span class="fw-normal">({{ '%.1f'|format(100*r.rate) }}%)</span></td>
+      <td class="text-end">{{ r.covered }}/{{ r.total }}</td>
+      {% if r.x is defined %}
+        <td class="text-end">{{ r.x }}</td><td class="text-end">{{ r.y }}</td>
+        <td class="text-end">{{ '%+.1f'|format(100*r.diff) }} pts</td>
+        <td>[{{ '%+.1f'|format(100*r.lo) }}, {{ '%+.1f'|format(100*r.hi) }}]</td>
+        <td class="text-end {{ 'fw-semibold' if r.p is not none and r.p < 0.05 else '' }}">{{ pval(r.p) }}</td>
+      {% else %}<td colspan="5" class="text-muted">reference</td>{% endif %}
+      <td class="text-muted">{{ r.note }}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endfor %}
+
+<div class="card border-0 bg-light mb-4"><div class="card-body small">
+  <div class="fw-semibold mb-1">How to read this</div>
+  <ul class="mb-0">
+    <li>The controlled comparison is with ReProAgent (same model, same bugs, re-scored by us). Every other row uses
+        another model.</li>
+    <li>Published verdicts were not re-checked by us; for ReProAgent, whose tests we did re-score, our verdicts
+        matched its published ones on 48/48 bugs, which suggests published verdicts are comparable.</li>
+    <li>Bugs a system was not run on count as failures (see "covered"), as the leaderboard does; AssertFlip was
+        run on fewer bugs, so its rate here is lower than on its own subset.</li>
+  </ul>
+</div></div>
+{% endblock %}
