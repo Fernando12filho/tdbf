@@ -2,7 +2,6 @@
 {% block title %}Final evaluation — TDBF{% endblock %}
 {% block content %}
 {% macro pct(r) %}{{ '%.1f'|format(100*r) }}%{% endmacro %}
-{% macro pval(p) %}{{ ('p < 0.001' if p < 0.001 else 'p = %.2f'|format(p)) if p is not none else '—' }}{% endmacro %}
 
 <div class="d-flex justify-content-between align-items-center mb-2">
   <h1 class="h3 mb-0">Final evaluation: TDBF vs ReProAgent</h1>
@@ -51,9 +50,9 @@ ReProAgent's tests did not change. <a href="/cost">Cost details →</a></p>
   {% for i in [1, 0] %}
     <tr><td class="fw-semibold">{{ o[i].a }} vs {{ o[i].b }}</td>
       {% for p in [o[i], fx[i]] %}
-        <td class="{{ 'table-success' if p.p is not none and p.p < 0.05 else '' }}">
+        <td>
           {% if p.x == p.y %}tie{% else %}{{ '%+.1f'|format(100*p.diff) }} points{% endif %}
-          ({{ p.x }} vs {{ p.y }} bugs the other misses), {{ pval(p.p) }}{% if p.p is not none and p.p < 0.05 %} <strong>significant</strong>{% endif %}</td>
+          ({{ p.x }} vs {{ p.y }} bugs the other misses)</td>
       {% endfor %}</tr>
   {% endfor %}
   </tbody>
@@ -93,15 +92,13 @@ ReProAgent's tests did not change. <a href="/cost">Cost details →</a></p>
   <div class="col-lg-7">
     <table class="table table-sm small align-middle">
       <thead class="table-light"><tr><th>Comparison (bug by bug)</th><th class="text-end">only first</th>
-        <th class="text-end">only second</th><th class="text-end">difference</th><th>95% CI</th>
-        <th class="text-end">McNemar p</th></tr></thead>
+        <th class="text-end">only second</th><th class="text-end">difference</th><th>95% CI</th></tr></thead>
       <tbody>
       {% for p in v.pairs %}
-        <tr {% if p.p is not none and p.p < 0.05 %}class="table-success"{% endif %}>
+        <tr>
           <td>{{ p.a }} vs {{ p.b }}</td><td class="text-end">{{ p.x }}</td><td class="text-end">{{ p.y }}</td>
           <td class="text-end fw-semibold">{{ '%+.1f'|format(100*p.diff) }} pts</td>
-          <td>[{{ '%+.1f'|format(100*p.lo) }}, {{ '%+.1f'|format(100*p.hi) }}]</td>
-          <td class="text-end">{{ '%.3f'|format(p.p) if p.p is not none else '—' }}</td></tr>
+          <td>[{{ '%+.1f'|format(100*p.lo) }}, {{ '%+.1f'|format(100*p.hi) }}]</td></tr>
       {% endfor %}
       </tbody>
     </table>
@@ -181,7 +178,6 @@ ReProAgent's tests did not change. <a href="/cost">Cost details →</a></p>
     <li>The plan and how systems are compared were written before the run (<code>studies/final-eval/plan.md</code>). One
         run per bug.</li>
     <li>Bugs where the real fix itself fails in the scorer are left out for every system.</li>
-    <li>p = exact McNemar test on the bugs where the two systems disagree; below 0.05 is called significant.</li>
   </ul>
 </details>
 {% endblock %}
