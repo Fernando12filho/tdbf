@@ -25,6 +25,8 @@ PRICING: dict[str, tuple[float, float]] = {
     "sonnet": (3.0, 15.0),   # 4.6 and earlier
     "opus": (5.0, 25.0),
     "haiku": (1.0, 5.0),
+    # OpenRouter pass-through prices; the billed usage.cost is the source when present
+    "gpt-4o-mini": (0.15, 0.60),
 }
 
 # Prompt-caching multipliers applied to the INPUT rate. Writing to the cache

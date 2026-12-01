@@ -130,6 +130,16 @@ STUDIES: tuple[Study, ...] = (
                     "to ReProAgent's re-scored GPT-5-mini predictions. The 50 development bugs "
                     "reuse proc-dev-baseline/v2-base and rbb-dev30/rbb-fresh."),
     Study(
+        name="i2t-4omini", purpose="experiment",
+        run_groups=("i2t-rbb-4o",),
+        models=(GPT_4O_MINI,), frozen=False,
+        samples=("studies/final-eval/data/sample_swt_lite_final.json",),
+        description="Issue2Test comparison (studies/i2t-4omini/plan.md): the reactive "
+                    "blackboard with GPT-4o-mini (2024-07-18) in every role, on all 276 "
+                    "SWT-bench Lite bugs (primary view: the 224 clean), sympy in the "
+                    "benchmark's bin/test setup, scored with the official SWT-bench harness "
+                    "and our L4 label, next to Issue2Test's published per-bug results."),
+    Study(
         name="multitest-dev", purpose="development",
         run_groups=("mt-brt",),
         models=(GPT_5_MINI,), frozen=False,
