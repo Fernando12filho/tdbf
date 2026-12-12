@@ -19,6 +19,7 @@ import architectures as arch_data
 import cost as cost_data
 import final_eval
 import leaderboard as leaderboard_data
+import papers as papers_data
 import findings as findings_data
 import db
 import glossary
@@ -210,6 +211,12 @@ def final():
     from studies/final-eval/results/verdicts.jsonl): official result and the sympy
     pytest-adapter sensitivity analysis."""
     return render_template("final.html", res=final_eval.build())
+
+
+@app.route("/papers")
+def papers():
+    """The papers Part 2 uses, ReProAgent and Issue2Test first (webapp/papers.py)."""
+    return render_template("papers.html", **papers_data.build())
 
 
 @app.route("/architectures")

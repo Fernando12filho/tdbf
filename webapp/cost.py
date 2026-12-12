@@ -30,7 +30,7 @@ def _records() -> dict[str, dict[str, dict]]:
             continue
         r = json.loads(line)
         g = (r.get("flags") or {}).get("run_group")
-        if g in ("final-single", "final-rbb", "final-single-fix", "final-rbb-fix"):
+        if g in ("final-single", "final-rbb", "final-single-fix", "final-rbb-fix", "rbb-dev30", "rbb-fresh"):
             out.setdefault(g, {})[r["instance_id"]] = r
     return out
 
@@ -45,36 +45,44 @@ def _split(r: dict) -> dict:
 
 
 def build() -> dict:
+    """Costs on the bugs of the main comparison (final_eval.build()['main']): our reactive
+    blackboard with the environment fixed (sympy bugs: the rerun), Issue2Test as billed for
+    our run of its code, ReProAgent as its paper reports."""
     recs = _records()
-    fe = final_eval.build()
-    rows = []
-    for key, name, group, fix_group, model in (
-            ("single", "Single agent", "final-single", "final-single-fix", "gpt-5-mini"),
-            ("rbb", "Reactive blackboard", "final-rbb", "final-rbb-fix", "gpt-5-nano scouts · gpt-5-mini")):
-        R = recs.get(group, {})
-        parts = [_split(r) for r in R.values()]
-        n = len(parts)
-        tot = sum(p["total"] for p in parts)
-        # corrected system: the original non-sympy runs + the sympy reruns (what a system built
-        # right from the start would have paid)
-        Rf = recs.get(fix_group, {})
-        corr = [_split(r)["total"] for i, r in R.items() if not i.startswith("sympy__")] + \
-               [_split(r)["total"] for i, r in Rf.items() if i in R]
-        off_S = next(x["S"] for x in fe["official_clean"]["rows"] if x["key"] == key)
-        fix_S = next(x["S"] for x in fe["fixed_clean"]["rows"] if x["key"] == key)
-        rows.append({
-            "name": name, "model": model, "n": n, "total": tot, "per_bug": tot / n if n else None,
-            "writer": sum(p["writer"] for p in parts) / n if n else 0,
-            "judge": sum(p["judge"] for p in parts) / n if n else 0,
-            "scouts": sum(p["scouts"] for p in parts) / n if n else 0,
-            "S_official": off_S, "per_valid_official": tot / off_S if off_S else None,
-            "corr_total": sum(corr), "corr_n": len(corr),
-            "corr_per_bug": sum(corr) / len(corr) if corr else None,
-            "S_fixed": fix_S, "per_valid_fixed": sum(corr) / fix_S if fix_S else None,
-            "rerun_cost": sum(_split(r)["total"] for r in Rf.values()),
-        })
-    repro_S = next(x["S"] for x in fe["official_clean"]["rows"] if x["key"] == "reproagent")
-    n_clean = fe["official_clean"]["valid"]
-    return {"rows": rows, "reported": REPORTED, "repro_S": repro_S, "n_clean": n_clean,
-            "repro_per_valid": 0.14 * n_clean / repro_S if repro_S else None,
-            "grand_total": sum(r["total"] + r["rerun_cost"] for r in rows)}
+    m = final_eval.build()["main"]
+    ids = m["ids"]
+    S = {r["key"]: r["S"] for r in m["rows"]}
+    # development bugs: the final evaluation reused the reactive blackboard's dev runs (plan.md)
+    R = {**recs.get("rbb-dev30", {}), **recs.get("rbb-fresh", {}), **recs.get("final-rbb", {})}
+    Rf = recs.get("final-rbb-fix", {})
+    parts = []
+    for i in ids:
+        r = Rf.get(i) if i.startswith("sympy__") and i in Rf else R.get(i)
+        if r:
+            parts.append(_split(r))
+    n = len(parts)
+    rbb = {"n": n, "total": sum(p["total"] for p in parts)}
+    for k in ("writer", "judge", "scouts"):
+        rbb[k] = sum(p[k] for p in parts) / n if n else 0
+    rbb["per_bug"] = rbb["total"] / n if n else None
+    gen = {}
+    if final_eval.I2T_GEN.exists():
+        for line in final_eval.I2T_GEN.read_text().splitlines():
+            if line.strip():
+                g = json.loads(line)
+                if g.get("cost_usd") is not None:
+                    gen[g["instance_id"]] = g["cost_usd"]
+    ic = [gen[i] for i in ids if i in gen]
+    rows = [
+        {"key": "rbb", "name": "Reactive blackboard (ours)", "model": "gpt-5-nano scouts · gpt-5-mini writer and judge",
+         "n": n, "total": rbb["total"], "per_bug": rbb["per_bug"], "S": S["rbb"], "source": "billed"},
+        {"key": "reproagent", "name": "ReProAgent", "model": "GPT-5-mini", "n": len(ids), "total": None,
+         "per_bug": 0.14, "S": S["reproagent"], "source": "its paper"},
+        {"key": "i2t", "name": "Issue2Test", "model": "GPT-5-mini · its released code, run by us",
+         "n": len(ic), "total": sum(ic), "per_bug": sum(ic) / len(ic) if ic else None, "S": S["i2t"],
+         "source": "billed"},
+    ]
+    for r in rows:
+        r["per_valid"] = r["per_bug"] * len(ids) / r["S"] if r["per_bug"] and r["S"] else None
+    return {"rows": rows, "rbb": rbb, "n_bugs": len(ids),
+            "reported": [x for x in REPORTED if x[0] != "ReProAgent"]}

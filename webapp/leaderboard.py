@@ -11,9 +11,10 @@ leaderboard; each system's coverage is shown so this is visible.
 from __future__ import annotations
 
 import json
-import random
 from math import comb
 from pathlib import Path
+
+from bootstrap import paired_ci
 
 ROOT = Path(__file__).resolve().parent.parent
 EXTERNAL = ROOT / "studies" / "final-eval" / "data" / "leaderboard"  # published verdicts, see SOURCES.md
@@ -35,7 +36,7 @@ EXTERNAL_LISTS = [
     ("libro", "LIBRO", "GPT-4", "LIBRO", ""),
     ("acr", "AutoCodeRover", "GPT-4", "AutoCodeRover", ""),
     ("issue2test", "Issue2Test", "GPT-4o-mini", "Issue2Test",
-     "published list is its own F→P figure (looser than S)"),
+     "its published list, from its own runner (looser than the official scorer)"),
 ]
 
 
@@ -76,57 +77,50 @@ def _external() -> list[dict]:
 
 
 def build() -> dict:
-    sample = json.loads(SAMPLE.read_text())
+    """One view: the bugs of the main comparison (final_eval's `main`: the bugs Issue2Test
+    was run on), our reactive blackboard with the environment fixed, the two same-model
+    systems, and every published per-bug list on those same bugs."""
+    import final_eval
     V = _ours()
+    for i, v in final_eval._i2t_verdicts().items():
+        V[(i, "i2t")] = v
     ext = _external()
-    clean = [i for i in sample["clean_ids"] if V.get((i, "gold"), {}).get("S") is True]
-    views = [
-        ("official", "1 · All clean bugs, as officially scored", clean, None),
-        ("nosympy", "2 · Clean bugs without the environment problem",
-         [i for i in clean if not i.startswith("sympy__")], None),
-        ("fixed", "3 · All clean bugs, our systems with the environment fixed", clean, "_fix"),
-    ]
+    ids = final_eval.build()["main"]["ids"]
 
-    def ours(sys_key, fix):
+    def S_of(key, fix=None):
         def S(i):
-            k = sys_key + (fix if fix and i.startswith("sympy__") else "")
+            k = key + (fix if fix and i.startswith("sympy__") else "")
             v = V.get((i, k))
             return bool(v and v.get("S"))
         return S
 
-    out = []
-    for vkey, title, ids, fix in views:
-        systems = [
-            {"key": "rbb", "name": "Reactive blackboard", "model": "gpt-5-nano scouts · gpt-5-mini writer",
-             "group": "ours", "S": ours("rbb", fix), "covered": len(ids), "note": ""},
-            {"key": "single", "name": "Single agent", "model": "gpt-5-mini", "group": "ours",
-             "S": ours("single", fix), "covered": len(ids), "note": ""},
-            {"key": "reproagent", "name": "ReProAgent", "model": "GPT-5-mini", "group": "same model",
-             "S": ours("reproagent", None),
-             "covered": sum(1 for i in ids
-                            if "no prediction" not in (V.get((i, "reproagent"), {}).get("note") or "")),
-             "note": "re-scored by us (matches its published verdicts on 48/48)"},
-        ]
-        for e in ext:
-            systems.append({"key": e["key"], "name": e["name"], "model": e["model"],
-                            "group": "different model", "S": (lambda p: (lambda i: i in p))(e["passed"]),
-                            "covered": (sum(1 for i in ids if i in e["covered"]) if e["covered"] is not None
-                                        else len(ids)),
-                            "note": e["note"] or e["source"]})
-        ref = systems[0]["S"]
-        rows = []
-        for s in systems:
-            n = sum(s["S"](i) for i in ids)
-            row = {"name": s["name"], "model": s["model"], "group": s["group"], "S": n,
-                   "rate": n / len(ids), "covered": s["covered"], "total": len(ids), "note": s["note"]}
-            if s["key"] != "rbb":
-                x = sum(ref(i) and not s["S"](i) for i in ids)
-                y = sum(s["S"](i) and not ref(i) for i in ids)
-                rng = random.Random(20261125)
-                pr = [(ref(i), s["S"](i)) for i in ids]
-                d = sorted((sum(a for a, _ in smp) - sum(b for _, b in smp)) / len(smp)
-                           for smp in ([rng.choice(pr) for _ in pr] for _ in range(10000)))
-                row.update(x=x, y=y, diff=(x - y) / len(ids), lo=d[249], hi=d[9749], p=mcnemar(x, y))
-            rows.append(row)
-        out.append({"key": vkey, "title": title, "n": len(ids), "rows": rows})
-    return {"views": out, "external_dir": str(EXTERNAL), "n_external": len(ext)}
+    systems = [
+        {"key": "rbb", "name": "Reactive blackboard", "model": "gpt-5-nano scouts · gpt-5-mini writer",
+         "group": "ours", "S": S_of("rbb", "_fix"), "covered": len(ids), "note": ""},
+        {"key": "reproagent", "name": "ReProAgent", "model": "GPT-5-mini", "group": "same model",
+         "S": S_of("reproagent"),
+         "covered": sum(1 for i in ids
+                        if "no prediction" not in (V.get((i, "reproagent"), {}).get("note") or "")),
+         "note": "its published tests, scored by us (matches its own verdicts on 48/48)"},
+        {"key": "i2t", "name": "Issue2Test", "model": "GPT-5-mini", "group": "same model",
+         "S": S_of("i2t"), "covered": len(ids), "note": "its released code, run and scored by us"},
+    ]
+    for e in ext:
+        systems.append({"key": e["key"], "name": e["name"], "model": e["model"],
+                        "group": "different model", "S": (lambda p: (lambda i: i in p))(e["passed"]),
+                        "covered": (sum(1 for i in ids if i in e["covered"]) if e["covered"] is not None
+                                    else len(ids)),
+                        "note": e["note"] or e["source"]})
+    ref = systems[0]["S"]
+    rows = []
+    for s in systems:
+        n = sum(s["S"](i) for i in ids)
+        row = {"name": s["name"], "model": s["model"], "group": s["group"], "S": n,
+               "rate": n / len(ids), "covered": s["covered"], "total": len(ids), "note": s["note"]}
+        if s["key"] != "rbb":
+            x = sum(ref(i) and not s["S"](i) for i in ids)
+            y = sum(s["S"](i) and not ref(i) for i in ids)
+            lo, hi = paired_ci([(ref(i), s["S"](i)) for i in ids])
+            row.update(x=x, y=y, diff=(x - y) / len(ids), lo=lo, hi=hi)
+        rows.append(row)
+    return {"n": len(ids), "rows": rows, "n_external": len(ext)}

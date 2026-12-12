@@ -34,6 +34,7 @@ logs/
 
 # Webapp generated SQLite (rebuilt from results.jsonl via `flask sync`)
 webapp/tdbf.db
+webapp/.cache/
 
 # HuggingFace dataset cache
 ~/.cache/huggingface/

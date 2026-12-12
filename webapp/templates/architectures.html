@@ -6,17 +6,13 @@
   <h1 class="h3 mb-0">Test-writing architectures</h1>
   <span class="text-muted small">development studies · Phase A only</span>
 </div>
-<div class="alert alert-secondary small mb-4">
-  Every architecture we tried for the <strong>test-writing phase</strong> (Phase A), on the same
-  bugs, against the <strong>old agent</strong>: TDBF's single test-writing agent. These are
-  <strong>development</strong> results on small bug sets, used to choose an architecture;
-  <strong>this is not the evaluation.</strong> A test is <span class="badge bg-success">L4</span>
-  (valid) if it fails on the buggy code and passes once the real fix is applied, and
-  <span class="badge bg-info text-dark">L3</span> if it fails on both (it checks the wrong thing).
-  Each study fixed its <strong>rule</strong> before running: an architecture is adopted only with
-  more L4 than the old agent, no more L3, and cost per valid test at most 1.5× the old agent's.
-  Rows still running show how many bugs are done.
-</div>
+<p class="text-muted small mb-3">Development results for the <strong>test-writing phase</strong>, on small bug sets,
+used to choose an architecture (<strong>not the evaluation</strong>; that is on <a href="/final">Final evaluation</a>).
+<span class="badge bg-success">L4</span> = valid test (fails on the buggy code, passes once the real fix is applied);
+<span class="badge bg-info text-dark">L3</span> = fails on both (checks the wrong thing). An architecture is
+<strong>adopted</strong> only with more L4 than the old single agent, no more L3, and cost per valid test at most 1.5×
+the old agent's. Explanations are below the results.</p>
+
 
 {% macro money(x) -%}{% if x is not none %}${{ '%.2f'|format(x) }}{% else %}—{% endif %}{%- endmacro %}
 {% macro pv(x) -%}{% if x is not none %}${{ '%.3f'|format(x) }}{% else %}—{% endif %}{%- endmacro %}
@@ -80,8 +76,343 @@
 </div>
 {% endmacro %}
 
+<!-- ── 20 fresh bugs ─────────────────────────────────────────────── -->
+<h2 class="h5 mb-1">1 · 20 fresh bugs <span class="text-muted fw-normal small">primary comparison</span></h2>
+<p class="small text-muted mb-2">Rounds 4–5 of the development order; none was used to design anything;
+all 20 environments pass the gold check. All arms use gpt-5-mini for the test writer.</p>
+{{ arm_table(res.fresh) }}
+
+<!-- ── 30 development bugs ───────────────────────────────────────── -->
+<h2 class="h5 mb-1 mt-4">2 · 30 development bugs <span class="text-muted fw-normal small">secondary</span></h2>
+<p class="small text-muted mb-2">The bugs the procedure agent and scouts v1 were developed on; judge v2's rules
+were also derived from their L3 cases, so results here are optimistic for later designs.</p>
+{{ arm_table(res.dev30, res.dev30.procedure) }}
+
+<!-- ── reading ───────────────────────────────────────────────────── -->
+<div class="card mb-2 mt-3 border-0 bg-light"><div class="card-body small">
+  <div class="fw-semibold mb-1">What the results say</div>
+  <ul class="mb-0">
+    <li>No architecture so far has beaten the old single agent with the same writer model on clean
+        bugs: the procedure agent (strict 15, soft 20 vs 21), scouts v1 (19 vs 21), scouts v2 (16 vs
+        17) and the blackboard (15 vs 17 on the fresh bugs) all fail the rule. Every difference is
+        within run-to-run variation.</li>
+    <li>The blackboard's 23 vs 21 on the 30 development bugs passes "more L4" and "no more L3" but
+        costs 2.2× per valid test; three of its five gains are the L3 cases judge v2's rules were
+        derived from, so it most likely reflects judge v2 on its own development bugs, not the board.</li>
+    <li>The reactive blackboard is the first design with more L4 and fewer L3 than the old agent on the
+        fresh bugs (18 vs 17), but costs 2.2× per valid test, and on the harder development bugs it
+        fell to 20 (vs 21): pushing the board makes the writer inherit the gpt-5-nano scouts' mistakes.
+        Over all 50 bugs the old agent, the blackboard and the reactive blackboard each write 38 valid tests.</li>
+    <li>The judge inside the writer's loop works mechanically (it objects and the writer revises), but
+        did not turn any L3 into L4. Half of the L3 tests follow the issue and fail only because the
+        benchmark's fix differs from what the issue asks, which no gold-free check can see.</li>
+    <li>On the fresh bugs the old agent already reaches 17/20, so small sets leave little to win. The
+        reactive blackboard was kept and tested at scale: in the <a href="/final">final evaluation</a> it writes the
+        most valid tests of the three systems compared.</li>
+  </ul>
+  <div class="text-muted mt-2">Plans and analyses (rules fixed before each run): studies/scouts/plan.md,
+    plan_v2.md, plan_blackboard.md; results/dev_comparison.md, v2_comparison.md,
+    gate2_l3_match_arm.md (branch agent/scouts).</div>
+</div></div>
+
+<!-- ── our architecture ──────────────────────────────────────────── -->
+<h2 class="h5 mb-2 mt-4">3 · Our architecture: the reactive blackboard</h2>
+<p class="small mb-2" style="max-width: 900px">This is the architecture used in the <a href="/final">final evaluation</a>.
+Four agents work on the same bug <strong>at the same time</strong>, each in its own copy of the project: three small
+<strong>scouts</strong> that look things up, and one <strong>writer</strong> that writes the test. They share what they
+find on a <strong>blackboard</strong>, a shared notice board with fixed sections, instead of passing one report at the end.</p>
+
+<div class="mb-3" style="max-width: 900px">
+<svg viewBox="0 0 900 430" width="100%" role="img" aria-label="Diagram of the reactive blackboard architecture"
+     font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="12">
+  <defs>
+    <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#555"/></marker>
+    <marker id="ahr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#c0392b"/></marker>
+  </defs>
+
+  <!-- issue -->
+  <rect x="290" y="6" width="280" height="36" rx="6" fill="#f8f9fa" stroke="#999"/>
+  <text x="430" y="22" text-anchor="middle" font-weight="600">Issue text (the bug report)</text>
+  <text x="430" y="36" text-anchor="middle" fill="#666" font-size="11">given to all four agents, which start at once</text>
+
+  <!-- scouts -->
+  <text x="130" y="62" text-anchor="middle" fill="#555" font-weight="600">Scouts · gpt-5-nano</text>
+  <g>
+    <rect x="20" y="70" width="220" height="64" rx="6" fill="#e7f1fb" stroke="#5b8fc7"/>
+    <text x="30" y="90" font-weight="600">Issue Reproducer</text>
+    <text x="30" y="106" fill="#444" font-size="11">runs the issue's example; posts what</text>
+    <text x="30" y="120" fill="#444" font-size="11">happens and what should happen</text>
+    <rect x="20" y="150" width="220" height="64" rx="6" fill="#e7f1fb" stroke="#5b8fc7"/>
+    <text x="30" y="170" font-weight="600">Template Generator</text>
+    <text x="30" y="186" fill="#444" font-size="11">finds how this project's tests</text>
+    <text x="30" y="200" fill="#444" font-size="11">are written and run</text>
+    <rect x="20" y="230" width="220" height="64" rx="6" fill="#e7f1fb" stroke="#5b8fc7"/>
+    <text x="30" y="250" font-weight="600">Edit Localizer</text>
+    <text x="30" y="266" fill="#444" font-size="11">finds the code the bug is in</text>
+    <text x="30" y="280" fill="#444" font-size="11">and the call the test should make</text>
+  </g>
+
+  <!-- board -->
+  <rect x="300" y="62" width="260" height="232" rx="8" fill="#fff8e1" stroke="#d4a72c" stroke-width="1.5"/>
+  <text x="430" y="84" text-anchor="middle" font-weight="700">Shared blackboard</text>
+  <g font-size="10.5" fill="#333">
+    <rect x="314" y="96" width="112" height="22" rx="3" fill="#fff" stroke="#e0c46c"/><text x="370" y="111" text-anchor="middle">entry point</text>
+    <rect x="434" y="96" width="112" height="22" rx="3" fill="#fff" stroke="#e0c46c"/><text x="490" y="111" text-anchor="middle">locations</text>
+    <rect x="314" y="124" width="112" height="22" rx="3" fill="#fff" stroke="#e0c46c"/><text x="370" y="139" text-anchor="middle">observed behaviour</text>
+    <rect x="434" y="124" width="112" height="22" rx="3" fill="#fff" stroke="#e0c46c"/><text x="490" y="139" text-anchor="middle">expected behaviour</text>
+    <rect x="314" y="152" width="112" height="22" rx="3" fill="#fff" stroke="#e0c46c"/><text x="370" y="167" text-anchor="middle">test conventions</text>
+    <rect x="434" y="152" width="112" height="22" rx="3" fill="#fff" stroke="#e0c46c"/><text x="490" y="167" text-anchor="middle">test status</text>
+    <rect x="314" y="180" width="112" height="22" rx="3" fill="#fff" stroke="#e0c46c"/><text x="370" y="195" text-anchor="middle">questions</text>
+    <rect x="434" y="180" width="112" height="22" rx="3" fill="#fff" stroke="#e0c46c"/><text x="490" y="195" text-anchor="middle">answers</text>
+  </g>
+  <text x="430" y="228" text-anchor="middle" font-size="11" fill="#555">every entry cites its evidence:</text>
+  <text x="430" y="242" text-anchor="middle" font-size="11" fill="#555">a file and line, a run's output,</text>
+  <text x="430" y="256" text-anchor="middle" font-size="11" fill="#555">or a quote from the issue</text>
+  <text x="430" y="280" text-anchor="middle" font-size="11" fill="#8a6d00" font-style="italic">new entries are pushed to every agent</text>
+
+  <!-- scouts <-> board -->
+  <line x1="242" y1="102" x2="298" y2="102" stroke="#555" marker-start="url(#ah)" marker-end="url(#ah)"/>
+  <line x1="242" y1="182" x2="298" y2="182" stroke="#555" marker-start="url(#ah)" marker-end="url(#ah)"/>
+  <line x1="242" y1="262" x2="298" y2="262" stroke="#555" marker-start="url(#ah)" marker-end="url(#ah)"/>
+  <text x="270" y="96" text-anchor="middle" font-size="10" fill="#555">post</text>
+  <text x="270" y="116" text-anchor="middle" font-size="10" fill="#555">read</text>
+
+  <!-- writer column -->
+  <rect x="620" y="70" width="260" height="64" rx="6" fill="#fdebd0" stroke="#d68910" stroke-width="1.5"/>
+  <text x="630" y="90" font-weight="600">Writer · gpt-5-mini</text>
+  <text x="630" y="106" fill="#444" font-size="11">reads the code and the board,</text>
+  <text x="630" y="120" fill="#444" font-size="11">writes the test, revises it</text>
+  <line x1="562" y1="102" x2="618" y2="102" stroke="#555" marker-start="url(#ah)" marker-end="url(#ah)"/>
+
+  <line x1="750" y1="136" x2="750" y2="163" stroke="#555" marker-end="url(#ah)"/>
+  <text x="742" y="148" font-size="10" fill="#555" text-anchor="end">check_test:</text>
+  <text x="742" y="160" font-size="10" fill="#555" text-anchor="end">run on buggy code</text>
+  <text x="760" y="153" font-size="10" fill="#555">mismatch: revise ↑</text>
+
+  <rect x="620" y="165" width="260" height="64" rx="6" fill="#efe6f7" stroke="#8e5bb5"/>
+  <text x="630" y="185" font-weight="600">Judge · gpt-5-mini</text>
+  <text x="630" y="201" fill="#444" font-size="11">does the test fail the way the</text>
+  <text x="630" y="215" fill="#444" font-size="11">issue describes? match / mismatch</text>
+
+  <!-- judge -> board (auto-posted) -->
+  <line x1="618" y1="190" x2="548" y2="166" stroke="#555" marker-end="url(#ah)"/>
+  <text x="590" y="146" text-anchor="middle" font-size="10" fill="#555">result</text>
+  <text x="590" y="158" text-anchor="middle" font-size="10" fill="#555">posted</text>
+  <!-- mismatch back to writer -->
+  <path d="M 878 197 C 900 197, 900 102, 882 102" fill="none" stroke="#555" marker-end="url(#ah)"/>
+
+  <line x1="750" y1="231" x2="750" y2="262" stroke="#555" marker-end="url(#ah)"/>
+  <text x="758" y="250" font-size="10" fill="#555">match</text>
+
+  <rect x="620" y="264" width="260" height="62" rx="6" fill="#f8f9fa" stroke="#777"/>
+  <text x="630" y="284" font-weight="600">Submit and gate</text>
+  <text x="630" y="300" fill="#444" font-size="11">must fail on the buggy code at its assertion;</text>
+  <text x="630" y="315" fill="#444" font-size="11">if not, start again with feedback (up to 2×)</text>
+
+  <line x1="750" y1="328" x2="750" y2="346" stroke="#555" marker-end="url(#ah)"/>
+  <rect x="660" y="348" width="180" height="30" rx="6" fill="#d4edda" stroke="#3c8d50"/>
+  <text x="750" y="368" text-anchor="middle" font-weight="600">Reproduction test</text>
+
+  <!-- routed questions -->
+  <path d="M 620 215 L 595 215 L 595 400 L 130 400 L 130 298" fill="none" stroke="#c0392b"
+        stroke-dasharray="5 4" marker-end="url(#ahr)"/>
+  <text x="362" y="393" text-anchor="middle" font-size="11" fill="#c0392b">questions sent to the scouts automatically</text>
+  <text x="362" y="418" text-anchor="middle" font-size="11" fill="#c0392b">mismatch → Issue Reproducer (check the expected value) ·
+    crash → Template Generator and Edit Localizer</text>
+</svg>
+</div>
+
+<div class="small mb-4" style="max-width: 900px">
+  <div class="fw-semibold mb-1">How a bug goes through it</div>
+  <ol class="mb-2">
+    <li><strong>All four start at once.</strong> Each scout investigates one question (what happens and what should,
+      how the project's tests look, where the bug is) and posts each finding on the board as soon as it has it. Every
+      entry must cite its evidence.</li>
+    <li><strong>Findings are pushed, not fetched.</strong> New board entries are added to each agent's next tool result,
+      so the writer sees every finding without having to look. Its first test run waits up to 90 seconds for the
+      Issue Reproducer's "what happens / what should happen"; after that it never waits.</li>
+    <li><strong>The writer checks its own test.</strong> <code>check_test</code> runs the test on the buggy code and a
+      <strong>judge</strong> compares the failure with the issue. The result is posted on the board by the system, not
+      by the writer.</li>
+    <li><strong>Problems go back to the scouts.</strong> If the judge says the failure does not match the issue, the
+      system asks the Issue Reproducer to confirm the expected value. If the test crashes before it checks anything, it
+      asks the Template Generator and the Edit Localizer for the right setup and call.</li>
+    <li><strong>Submit and gate.</strong> The test is accepted only if it fails on the buggy code at its own assertion
+      (not by crashing). Otherwise the writer starts again with feedback, up to 2 more times.</li>
+  </ol>
+  <div class="text-muted">No agent ever sees the real fix or its tests: everything is checked on the buggy code only.
+    The scouts use the cheap gpt-5-nano; the writer and the judge use gpt-5-mini.</div>
+</div>
+<!-- ── the systems we compare with ───────────────────────────────── -->
+<h2 class="h5 mb-2 mt-4">4 · The systems we compare with</h2>
+<p class="small mb-3" style="max-width: 900px">The two systems in the <a href="/final">final evaluation</a>, drawn from their
+papers (<a href="/papers">Papers</a>). All three use GPT-5-mini there.</p>
+
+<div class="table-responsive mb-3">
+<table class="table table-sm small align-middle" style="max-width: 900px">
+  <thead class="table-light"><tr><th></th><th>Reactive blackboard (ours)</th><th>ReProAgent</th><th>Issue2Test</th></tr></thead>
+  <tbody>
+    <tr><td class="fw-semibold">Kind</td><td>parallel agents sharing a board</td><td>pipeline of 4 agent stages</td><td>fixed workflow of LLM calls</td></tr>
+    <tr><td class="fw-semibold">Who decides the next step</td><td>each agent</td><td>each stage's agent, inside its stage</td><td>the workflow's code</td></tr>
+    <tr><td class="fw-semibold">Agents work at the same time</td><td>yes (4)</td><td>no, one stage after another</td><td>no</td></tr>
+    <tr><td class="fw-semibold">Runs the test on the buggy code</td><td>yes</td><td>yes</td><td>yes</td></tr>
+    <tr><td class="fw-semibold">Checks the failure matches the issue</td><td>judge (1 model call)</td><td>triadic review (3 checks)</td><td>error categorization + assertion match</td></tr>
+    <tr><td class="fw-semibold">Information sent back when a check fails</td><td>to the writer and, automatically, to the scouts</td><td>to the test-generation agent</td><td>to the next refinement prompt</td></tr>
+    <tr><td class="fw-semibold">Models</td><td>gpt-5-nano scouts, gpt-5-mini writer and judge</td><td>one model throughout</td><td>one model throughout</td></tr>
+  </tbody>
+</table>
+</div>
+
+<div class="fw-semibold small mb-1">ReProAgent <span class="text-muted fw-normal">(Zhang et al., 2026)</span></div>
+<div class="mb-2" style="max-width: 900px">
+<svg viewBox="0 0 900 405" width="100%" role="img" aria-label="Diagram of ReProAgent's four-stage pipeline"
+     font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="12">
+  <defs><marker id="ah2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M0,0 L10,5 L0,10 z" fill="#555"/></marker></defs>
+  <rect x="330" y="4" width="240" height="32" rx="6" fill="#f8f9fa" stroke="#999"/>
+  <text x="450" y="25" text-anchor="middle" font-weight="600">Issue text (the bug report)</text>
+  <line x1="112" y1="36" x2="112" y2="58" stroke="#555" marker-end="url(#ah2)"/>
+  <path d="M 330 20 L 112 20 L 112 36" fill="none" stroke="#555"/>
+
+  <g>
+    <rect x="10" y="60" width="205" height="90" rx="6" fill="#e9f5ec" stroke="#4f9a65"/>
+    <text x="20" y="80" font-weight="600">1 · Bug localization</text>
+    <text x="20" y="95" fill="#444" font-size="11">hierarchical: files, then functions,</text>
+    <text x="20" y="109" fill="#444" font-size="11">then lines</text>
+    <text x="20" y="138" fill="#2d6a40" font-size="11">→ suspicious code, with reasons</text>
+    <rect x="235" y="60" width="205" height="90" rx="6" fill="#e9f5ec" stroke="#4f9a65"/>
+    <text x="245" y="80" font-weight="600">2 · Root cause analysis</text>
+    <text x="245" y="95" fill="#444" font-size="11">follows the execution path that</text>
+    <text x="245" y="109" fill="#444" font-size="11">triggers the bug</text>
+    <text x="245" y="138" fill="#2d6a40" font-size="11">→ root-cause report</text>
+    <rect x="460" y="60" width="205" height="90" rx="6" fill="#e9f5ec" stroke="#4f9a65"/>
+    <text x="470" y="80" font-weight="600">3 · Test planning</text>
+    <text x="470" y="95" fill="#444" font-size="11">assertion-aware: reads existing</text>
+    <text x="470" y="109" fill="#444" font-size="11">tests and the project's conventions</text>
+    <text x="470" y="138" fill="#2d6a40" font-size="11">→ setup, call, expected assertion</text>
+    <rect x="685" y="60" width="205" height="90" rx="6" fill="#d6ecdc" stroke="#2d6a40" stroke-width="1.5"/>
+    <text x="695" y="80" font-weight="600">4 · Test generation</text>
+    <text x="695" y="95" fill="#444" font-size="11">with triadic review</text>
+    <text x="695" y="109" fill="#444" font-size="11">(see below)</text>
+    <text x="695" y="138" fill="#2d6a40" font-size="11">→ the reproduction test</text>
+  </g>
+  <line x1="215" y1="105" x2="233" y2="105" stroke="#555" marker-end="url(#ah2)"/>
+  <line x1="440" y1="105" x2="458" y2="105" stroke="#555" marker-end="url(#ah2)"/>
+  <line x1="665" y1="105" x2="683" y2="105" stroke="#555" marker-end="url(#ah2)"/>
+  <text x="337" y="168" text-anchor="middle" font-size="11" fill="#555">Each stage is one GPT-5-mini agent that thinks, acts with tools and revises</text>
+  <text x="337" y="181" text-anchor="middle" font-size="11" fill="#555">(up to 50 model calls); everything it produced is passed to the next stage.</text>
+
+  <!-- tools -->
+  <rect x="10" y="212" width="440" height="110" rx="6" fill="#fafafa" stroke="#bbb"/>
+  <text x="20" y="232" font-weight="600">Tools, shared by the stages</text>
+  <text x="20" y="252" font-size="11" fill="#444">Grep, Glob, Read-File: search and read the code</text>
+  <text x="20" y="268" font-size="11" fill="#444">Graph-Search: a knowledge graph of the code (who calls whom)</text>
+  <text x="20" y="284" font-size="11" fill="#444">Bash, Interactive-Python: run commands and code in a Docker sandbox</text>
+  <text x="20" y="300" font-size="11" fill="#444">Sequential-Thinking: plan and reflect step by step</text>
+
+  <!-- stage 4 inside -->
+  <rect x="470" y="190" width="425" height="210" rx="8" fill="none" stroke="#2d6a40" stroke-dasharray="4 3"/>
+  <line x1="787" y1="150" x2="787" y2="188" stroke="#2d6a40" stroke-dasharray="4 3"/>
+  <text x="480" y="205" font-size="10" fill="#2d6a40">inside stage 4 · up to 20 rounds</text>
+  <rect x="480" y="214" width="150" height="40" rx="6" fill="#fff" stroke="#4f9a65"/>
+  <text x="555" y="238" text-anchor="middle" font-weight="600">Write / refine test</text>
+  <rect x="700" y="214" width="185" height="40" rx="6" fill="#fff" stroke="#4f9a65"/>
+  <text x="792" y="231" text-anchor="middle" font-weight="600">Run it on the buggy code</text>
+  <text x="792" y="246" text-anchor="middle" font-size="10" fill="#555">Docker sandbox</text>
+  <line x1="632" y1="234" x2="698" y2="234" stroke="#555" marker-start="url(#ah2)" marker-end="url(#ah2)"/>
+  <path d="M 830 254 C 830 262, 830 262, 830 270" fill="none" stroke="#555" marker-end="url(#ah2)"/>
+  <text x="838" y="266" font-size="10" fill="#555">fails</text>
+  <text x="665" y="228" text-anchor="middle" font-size="10" fill="#555">passes:</text>
+  <text x="665" y="248" text-anchor="middle" font-size="10" fill="#555">revise</text>
+  <rect x="668" y="272" width="222" height="80" rx="6" fill="#efe6f7" stroke="#8e5bb5"/>
+  <text x="678" y="290" font-weight="600">Triadic review: 3 checks</text>
+  <text x="678" y="306" font-size="10.5" fill="#444">1 · the test is about what the issue says</text>
+  <text x="678" y="321" font-size="10.5" fill="#444">2 · it fails in the test, not in the setup</text>
+  <text x="678" y="336" font-size="10.5" fill="#444">3 · the error matches the issue</text>
+  <path d="M 668 312 L 555 312 L 555 256" fill="none" stroke="#555" marker-end="url(#ah2)"/>
+  <text x="565" y="300" font-size="10" fill="#555">any check fails: refine</text>
+  <line x1="782" y1="352" x2="782" y2="364" stroke="#555" marker-end="url(#ah2)"/>
+  <rect x="700" y="366" width="165" height="28" rx="6" fill="#d4edda" stroke="#3c8d50"/>
+  <text x="782" y="385" text-anchor="middle" font-weight="600">Reproduction test</text>
+  <text x="690" y="385" text-anchor="end" font-size="10" fill="#555">all 3 pass</text>
+</svg>
+</div>
+<p class="small text-muted mb-4" style="max-width: 900px">A passing test (it does not show the bug) is revised; a failing one goes to
+the review, and only a test that passes all three checks is kept. Its result is checked on the buggy code only, like ours.</p>
+
+<div class="fw-semibold small mb-1">Issue2Test <span class="text-muted fw-normal">(Nashid et al., 2025)</span></div>
+<div class="mb-2" style="max-width: 900px">
+<svg viewBox="0 0 920 395" width="100%" role="img" aria-label="Diagram of Issue2Test's three-phase workflow"
+     font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="12">
+  <defs><marker id="ah3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M0,0 L10,5 L0,10 z" fill="#555"/></marker></defs>
+  <rect x="340" y="4" width="240" height="32" rx="6" fill="#f8f9fa" stroke="#999"/>
+  <text x="460" y="25" text-anchor="middle" font-weight="600">Issue text (the bug report)</text>
+  <path d="M 340 20 L 140 20 L 140 70" fill="none" stroke="#555" marker-end="url(#ah3)"/>
+
+  <!-- phase 1 -->
+  <text x="140" y="62" text-anchor="middle" font-weight="700" fill="#7a4b00">1 · Issue comprehension</text>
+  <rect x="10" y="72" width="260" height="50" rx="6" fill="#fdf2e3" stroke="#c98a2b"/>
+  <text x="20" y="91" font-weight="600">Root cause analysis</text>
+  <text x="20" y="108" font-size="11" fill="#444">LLM lists possible causes (hypotheses)</text>
+  <rect x="10" y="130" width="260" height="42" rx="6" fill="#fdf2e3" stroke="#c98a2b"/>
+  <text x="20" y="148" font-weight="600">Project test guidelines</text>
+  <text x="20" y="163" font-size="11" fill="#444">LLM writes how to test this project</text>
+  <rect x="10" y="180" width="260" height="50" rx="6" fill="#fdf2e3" stroke="#c98a2b"/>
+  <text x="20" y="199" font-weight="600">Locate related files</text>
+  <text x="20" y="216" font-size="11" fill="#444">LLM ranks files from the repository tree</text>
+
+  <!-- phase 2 -->
+  <text x="430" y="62" text-anchor="middle" font-weight="700" fill="#7a4b00">2 · Test generation</text>
+  <rect x="300" y="72" width="260" height="62" rx="6" fill="#fdf2e3" stroke="#c98a2b"/>
+  <text x="310" y="91" font-weight="600">Write the test (LLM)</text>
+  <text x="310" y="108" font-size="11" fill="#444">from the issue, one root cause,</text>
+  <text x="310" y="123" font-size="11" fill="#444">the guidelines and the related files</text>
+  <rect x="300" y="150" width="260" height="46" rx="6" fill="#fdf2e3" stroke="#c98a2b"/>
+  <text x="310" y="169" font-weight="600">Linter (code) → fix (LLM)</text>
+  <text x="310" y="185" font-size="11" fill="#444">static check; problems sent back</text>
+  <line x1="430" y1="134" x2="430" y2="148" stroke="#555" marker-end="url(#ah3)"/>
+  <line x1="270" y1="150" x2="298" y2="110" stroke="#555" marker-end="url(#ah3)"/>
+  <text x="285" y="250" text-anchor="middle" font-size="11" fill="#555">one test-writing branch per root-cause hypothesis</text>
+  <text x="285" y="268" text-anchor="middle" font-size="11" fill="#555">every step is a fixed prompt, always in this order</text>
+
+  <!-- phase 3 -->
+  <text x="745" y="62" text-anchor="middle" font-weight="700" fill="#7a4b00">3 · Test refinement</text>
+  <rect x="600" y="72" width="290" height="36" rx="6" fill="#fff" stroke="#c98a2b"/>
+  <text x="745" y="95" text-anchor="middle" font-weight="600">Run the test on the buggy code (Docker)</text>
+  <path d="M 560 173 L 580 173 L 580 90 L 598 90" fill="none" stroke="#555" marker-end="url(#ah3)"/>
+  <line x1="745" y1="108" x2="745" y2="124" stroke="#555" marker-end="url(#ah3)"/>
+  <rect x="600" y="126" width="290" height="140" rx="6" fill="#efe6f7" stroke="#8e5bb5"/>
+  <text x="610" y="145" font-weight="600">Check the result (LLM)</text>
+  <text x="610" y="165" font-size="11" fill="#2d6a40">✓ runtime error caused by the issue → accept</text>
+  <text x="610" y="182" font-size="11" fill="#2d6a40">✓ assertion failure that matches the issue → accept</text>
+  <text x="610" y="204" font-size="11" fill="#a33">✗ test passed, or unrelated assertion → refine</text>
+  <text x="625" y="219" font-size="11" fill="#a33">the test (LLM)</text>
+  <text x="610" y="238" font-size="11" fill="#a33">✗ other compile or runtime error → fix it (LLM)</text>
+  <text x="610" y="256" font-size="10" fill="#a33" font-style="italic">after a ✗: run again (next round)</text>
+  <path d="M 890 210 C 912 210, 912 90, 892 90" fill="none" stroke="#a33" marker-end="url(#ah3)"/>
+  <line x1="745" y1="266" x2="745" y2="288" stroke="#555" marker-end="url(#ah3)"/>
+  <text x="753" y="281" font-size="10" fill="#555">accepted</text>
+  <rect x="600" y="290" width="290" height="44" rx="6" fill="#fdf2e3" stroke="#c98a2b"/>
+  <text x="610" y="308" font-weight="600">Ranker (LLM)</text>
+  <text x="610" y="324" font-size="11" fill="#444">picks one test among all hypotheses' tests</text>
+  <line x1="745" y1="334" x2="745" y2="350" stroke="#555" marker-end="url(#ah3)"/>
+  <rect x="660" y="352" width="170" height="28" rx="6" fill="#d4edda" stroke="#3c8d50"/>
+  <text x="745" y="371" text-anchor="middle" font-weight="600">Reproduction test</text>
+
+  <rect x="10" y="300" width="570" height="76" rx="6" fill="#fafafa" stroke="#bbb"/>
+  <text x="20" y="320" font-weight="600" font-size="11">How we ran it (its released code, GPT-5-mini)</text>
+  <text x="20" y="337" font-size="11" fill="#444">· 3 refinement rounds, as released (the paper says up to 20)</text>
+  <text x="20" y="352" font-size="11" fill="#444">· one hypothesis (the first) and no ranker: the released code runs one hypothesis per run and</text>
+  <text x="30" y="366" font-size="11" fill="#444">never calls its ranker · file lists given, made from the real fix (as released)</text>
+</svg>
+</div>
+<p class="small text-muted mb-4" style="max-width: 900px">Issue2Test does not plan: the same sequence of prompts runs on every bug,
+and code decides what happens next from the model's answers.</p>
 <!-- ── how each works ─────────────────────────────────────────────── -->
-<h2 class="h5 mb-3">The architectures</h2>
+<h2 class="h5 mb-3 mt-2">5 · Every architecture we tried</h2>
 <div class="row g-3 mb-4 small">
   {% set seen = [] %}
   {% for arms in [res.fresh.arms, res.dev30.arms] %}{% for key, label, group, desc, models in arms %}
@@ -105,20 +436,8 @@
   </div>
 </div>
 
-<!-- ── 20 fresh bugs ─────────────────────────────────────────────── -->
-<h2 class="h5 mb-1">1 · 20 fresh bugs <span class="text-muted fw-normal small">primary comparison</span></h2>
-<p class="small text-muted mb-2">Rounds 4–5 of the development order; none was used to design anything;
-all 20 environments pass the gold check. All arms use gpt-5-mini for the test writer.</p>
-{{ arm_table(res.fresh) }}
-
-<!-- ── 30 development bugs ───────────────────────────────────────── -->
-<h2 class="h5 mb-1 mt-4">2 · 30 development bugs <span class="text-muted fw-normal small">secondary</span></h2>
-<p class="small text-muted mb-2">The bugs the procedure agent and scouts v1 were developed on; judge v2's rules
-were also derived from their L3 cases, so results here are optimistic for later designs.</p>
-{{ arm_table(res.dev30, res.dev30.procedure) }}
-
 <!-- ── judge and board ───────────────────────────────────────────── -->
-<h2 class="h5 mb-2 mt-4">3 · The judge and the board</h2>
+<h2 class="h5 mb-2 mt-4">6 · The judge and the board</h2>
 <div class="table-responsive mb-4">
 <table class="table table-sm small align-middle">
   <thead class="table-light"><tr><th>Architecture</th><th>Bugs</th>
@@ -151,7 +470,7 @@ were also derived from their L3 cases, so results here are optimistic for later 
 </div>
 
 <!-- ── per-bug matrices ──────────────────────────────────────────── -->
-<h2 class="h5 mb-2">4 · Bug by bug</h2>
+<h2 class="h5 mb-2">7 · Bug by bug</h2>
 <div class="row g-4 mb-4">
   {% for name, block in [('20 fresh bugs', res.fresh), ('30 development bugs', res.dev30)] %}
   <div class="col-lg-6">
@@ -169,32 +488,5 @@ were also derived from their L3 cases, so results here are optimistic for later 
   </div>
   {% endfor %}
 </div>
-
-<!-- ── reading ───────────────────────────────────────────────────── -->
-<div class="card mb-4 border-0 bg-light"><div class="card-body small">
-  <div class="fw-semibold mb-1">How to read this</div>
-  <ul class="mb-0">
-    <li>No architecture so far has beaten the old single agent with the same writer model on clean
-        bugs: the procedure agent (strict 15, soft 20 vs 21), scouts v1 (19 vs 21), scouts v2 (16 vs
-        17) and the blackboard (15 vs 17 on the fresh bugs) all fail the rule. Every difference is
-        within run-to-run variation.</li>
-    <li>The blackboard's 23 vs 21 on the 30 development bugs passes "more L4" and "no more L3" but
-        costs 2.2× per valid test; three of its five gains are the L3 cases judge v2's rules were
-        derived from, so it most likely reflects judge v2 on its own development bugs, not the board.</li>
-    <li>The reactive blackboard is the first design with more L4 and fewer L3 than the old agent on the
-        fresh bugs (18 vs 17), but costs 2.2× per valid test, and on the harder development bugs it
-        fell to 20 (vs 21): pushing the board makes the writer inherit the gpt-5-nano scouts' mistakes.
-        Over all 50 bugs the old agent, the blackboard and the reactive blackboard each write 38 valid tests.</li>
-    <li>The judge inside the writer's loop works mechanically (it objects and the writer revises), but
-        did not turn any L3 into L4. Half of the L3 tests follow the issue and fail only because the
-        benchmark's fix differs from what the issue asks, which no gold-free check can see.</li>
-    <li>On the fresh bugs the old agent already reaches 17/20, so small sets leave little to win.
-        The final evaluation (SWT-bench Lite, against ReProAgent with the same model) and the bugs the
-        single agent fails there are where multi-agent designs get a fair test.</li>
-  </ul>
-  <div class="text-muted mt-2">Plans and analyses (rules fixed before each run): studies/scouts/plan.md,
-    plan_v2.md, plan_blackboard.md; results/dev_comparison.md, v2_comparison.md,
-    gate2_l3_match_arm.md (branch agent/scouts).</div>
-</div></div>
 
 {% endblock %}

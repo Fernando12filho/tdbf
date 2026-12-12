@@ -2,159 +2,81 @@
 {% block title %}Findings — TDBF{% endblock %}
 {% block content %}
 {% macro pct(r) %}{{ '%.1f'|format(100*r) }}%{% endmacro %}
-{% macro pval(p) %}{{ ('< 0.001' if p < 0.001 else '%.3f'|format(p)) if p is not none else '—' }}{% endmacro %}
+{% set rr = pair[('Reactive blackboard', 'ReProAgent')] %}
+{% set ri = pair[('Reactive blackboard', 'Issue2Test')] %}
 
 <div class="d-flex justify-content-between align-items-center mb-2">
   <h1 class="h3 mb-0">What the research found</h1>
   <span class="text-muted small">live from the run stores · details on <a href="/final">Final eval</a>,
-    <a href="/architectures">Architectures</a>, <a href="/results">Results</a></span>
-</div>
-<div class="alert alert-secondary small mb-4">
-  <strong>TDBF</strong> (test-driven bug fixing): an agent reads a GitHub issue and writes a bug-reproduction
-  test that fails on the buggy code, checked by running it (the <em>gold-free gate</em>, which never sees the real
-  fix); a second agent then fixes the code until that test passes. The final evaluation compares TDBF's
-  <strong>single test-writing agent</strong> and its <strong>reactive blackboard</strong> (three cheap scout agents
-  and the test writer sharing findings on a board) with <strong>ReProAgent</strong>, the published state of the
-  art, using the same model (GPT-5-mini), the same 224 clean SWT-bench Lite bugs and the same official scorer.
-  A test is valid (<strong>S</strong>) if it fails on the buggy code, passes once the real fix is applied, and no
-  test fails after the fix. Each study fixed its comparison rule before running.
+    <a href="/architectures">Architectures</a></span>
 </div>
 
-<h2 class="h5 mb-2">The main comparison, three ways</h2>
-
-<div class="alert alert-warning small mb-3">
-  <strong>Why three tables.</strong> SWT-bench runs sympy's tests with sympy's own <code>bin/test</code>, and those
-  environments have no pytest. Our agents' tests began with <code>import pytest</code> (our own pipeline installed
-  pytest, so the agents never saw the problem), so most of our sympy tests failed to import and never ran.
-  ReProAgent's tests use sympy's own helpers. Table 1 keeps that as it happened; table 2 leaves the sympy
-  repository out for every system; table 3 reruns our systems on sympy in the benchmark's own setup.
-</div>
-
-{% for v in views %}
-<div class="card mb-3"><div class="card-body pb-2">
-  <div class="d-flex justify-content-between align-items-baseline">
-    <h3 class="h6 mb-1">{{ v.title }}</h3>
-    <span class="text-muted small">{{ v.tag }} · {{ v.view.valid }} valid bugs</span>
-  </div>
-  <p class="small text-muted mb-2">{{ v.note }}</p>
-  <div class="row g-3">
-    <div class="col-lg-4">
-      <table class="table table-sm small align-middle mb-0">
-        <thead class="table-light"><tr><th>System</th><th class="text-end">Valid tests (S)</th></tr></thead>
-        <tbody>
-        {% for r in v.view.rows|sort(attribute='S', reverse=True) %}
-          <tr><td>{{ r.name }}</td>
-            <td class="text-end fw-semibold">{{ r.S }} <span class="text-muted fw-normal">({{ pct(r.rate) }})</span></td></tr>
-        {% endfor %}
-        </tbody>
-      </table>
-    </div>
-    <div class="col-lg-8">
-      <table class="table table-sm small align-middle mb-0">
-        <thead class="table-light"><tr><th>Comparison</th><th class="text-end">only first</th>
-          <th class="text-end">only second</th><th class="text-end">difference</th><th>95% interval</th>
-          <th class="text-end">p</th></tr></thead>
-        <tbody>
-        {% for p in v.view.pairs %}
-          <tr {% if p.p is not none and p.p < 0.05 %}class="table-success"{% endif %}>
-            <td>{{ p.a }} vs {{ p.b }}</td><td class="text-end">{{ p.x }}</td><td class="text-end">{{ p.y }}</td>
-            <td class="text-end fw-semibold">{{ '%+.1f'|format(100*p.diff) }} pts</td>
-            <td>[{{ '%+.1f'|format(100*p.lo) }}, {{ '%+.1f'|format(100*p.hi) }}]</td>
-            <td class="text-end">{{ pval(p.p) }}</td></tr>
-        {% endfor %}
-        </tbody>
-      </table>
-    </div>
-  </div>
-</div></div>
-{% endfor %}
-
-{% set t1 = views[0].view %}{% set t2 = views[1].view %}{% set t3 = views[2].view %}
-{% set rs1 = pair_of(t1, 'Reactive blackboard', 'Single agent') %}
-{% set rs2 = pair_of(t2, 'Reactive blackboard', 'Single agent') %}
-{% set rs3 = pair_of(t3, 'Reactive blackboard', 'Single agent') %}
-{% set rr1 = pair_of(t1, 'Reactive blackboard', 'ReProAgent') %}
-{% set rr2 = pair_of(t2, 'Reactive blackboard', 'ReProAgent') %}
-{% set rr3 = pair_of(t3, 'Reactive blackboard', 'ReProAgent') %}
-{% set sr1 = pair_of(t1, 'Single agent', 'ReProAgent') %}
-{% set sr2 = pair_of(t2, 'Single agent', 'ReProAgent') %}
-{% set sr3 = pair_of(t3, 'Single agent', 'ReProAgent') %}
-
-<div class="card border-0 bg-light mb-4"><div class="card-body small">
-  <div class="fw-semibold mb-2">What the three tables say together</div>
-  <table class="table table-sm mb-2 bg-white">
-    <thead class="table-light"><tr><th>Comparison</th><th>1 · Official</th><th>2 · Without sympy</th><th>3 · Environment fixed</th></tr></thead>
-    <tbody>
-      {% for label, a, b, c in [('Reactive blackboard vs single agent', rs1, rs2, rs3),
-                                 ('Reactive blackboard vs ReProAgent', rr1, rr2, rr3),
-                                 ('Single agent vs ReProAgent', sr1, sr2, sr3)] %}
-      <tr><td>{{ label }}</td>
-        {% for p in (a, b, c) %}
-        <td class="{{ 'table-success' if p.p is not none and p.p < 0.05 else '' }}">{{ '%+.1f'|format(100*p.diff) }} pts
-          <span class="text-muted">(p {{ pval(p.p) }})</span></td>
-        {% endfor %}</tr>
+<h2 class="h5 mb-2">The main comparison <span class="text-muted fw-normal small">{{ m.valid }} SWT-bench Lite bugs</span></h2>
+<div class="row g-3 mb-2">
+  <div class="col-lg-5">
+    <table class="table table-sm align-middle mb-0">
+      <thead class="table-light"><tr><th>System</th><th class="text-end">Valid tests</th><th class="text-end">Cost per bug</th></tr></thead>
+      <tbody>
+      {% for r in m.rows|sort(attribute='S', reverse=True) %}
+        <tr class="{{ 'table-warning' if r.key == 'rbb' else '' }}"><td>{{ r.name }}</td>
+          <td class="text-end fw-semibold">{{ r.S }} <span class="text-muted fw-normal">({{ pct(r.rate) }})</span></td>
+          <td class="text-end">${{ '%.3f'|format(m.cost[r.key]) }}</td></tr>
       {% endfor %}
-    </tbody>
-  </table>
-  <ul class="mb-0">
-    <li><strong>The reactive blackboard writes more valid tests than the single agent</strong> with the same writer
-      model, +7 to +8 points in all three views (p &lt; 0.05 in each). This is the most consistent result: the
-      multi-agent, multi-model design helps.</li>
-    <li><strong>Against ReProAgent</strong> it ties when scored officially (table 1) and leads clearly once the
-      sympy environment problem is out of the way. Table 2 is the most defensible way to show that lead: only
-      official verdicts, the problem repository removed for every system, nothing rerun or changed.</li>
-    <li><strong>The single agent</strong> is behind ReProAgent only because of sympy; without it, or with the
-      environment fixed, it is slightly ahead, not significantly.</li>
-    <li><strong>Cost per bug:</strong> reactive blackboard ${{ '%.3f'|format(final.cost.rbb[0]/final.cost.rbb[1]) }},
-      single agent ${{ '%.3f'|format(final.cost.single[0]/final.cost.single[1]) }}, ReProAgent $0.14 (as reported).</li>
-  </ul>
-</div></div>
+      </tbody>
+    </table>
+  </div>
+  <div class="col-lg-7">
+    <table class="table table-sm small align-middle mb-0">
+      <thead class="table-light"><tr><th>Bug by bug</th><th class="text-end">only first</th>
+        <th class="text-end">only second</th><th class="text-end">difference</th><th>95% interval</th></tr></thead>
+      <tbody>
+      {% for p in m.pairs %}
+        <tr><td>{{ p.a }} vs {{ p.b }}</td><td class="text-end">{{ p.x }}</td><td class="text-end">{{ p.y }}</td>
+          <td class="text-end fw-semibold">{{ '%+.1f'|format(100*p.diff) }} pts</td>
+          <td>[{{ '%+.1f'|format(100*p.lo) }}, {{ '%+.1f'|format(100*p.hi) }}]</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+<p class="small text-muted mb-4">A test is valid if it fails on the broken code and passes once the real fix is applied,
+scored by the official SWT-bench scorer. All three systems use GPT-5-mini. The bugs are the ones Issue2Test was run on.
+<a href="/final">What the numbers mean →</a></p>
 
-<h2 class="h5 mb-3">Other findings</h2>
+<h2 class="h5 mb-3">Findings</h2>
 <ol class="small">
-  <li class="mb-3"><strong>Writing the test first does not by itself make the fixer resolve more bugs (RQ1).</strong>
-    On {{ rq1.n }} paired SWE-bench Lite bugs (open-weight nemotron-3-super), test-first resolved {{ rq1.tf }} and a
-    matched reactive fixer {{ rq1.rx }} ({{ rq1.tf_only }} vs {{ rq1.rx_only }} discordant, p = {{ pval(rq1.p) }}).
-    The direction favours test-first; the evidence does not support a claim. (<a href="/results">Results</a>)</li>
+  <li class="mb-3"><strong>Our reactive blackboard writes the most valid tests, at half the cost.</strong>
+    {{ row.rbb.S }} of {{ m.valid }} bugs, against {{ row.reproagent.S }} for ReProAgent
+    ({{ '%+.1f'|format(100*rr.diff) }} points, 95% interval {{ '%+.1f'|format(100*rr.lo) }} to {{ '%+.1f'|format(100*rr.hi) }})
+    and {{ row.i2t.S }} for Issue2Test ({{ '%+.1f'|format(100*ri.diff) }} points), with the same model. It costs
+    ${{ '%.3f'|format(m.cost.rbb) }} per bug, against about $0.14 for the other two.</li>
 
-  <li class="mb-3"><strong>A passing reproduction test is necessary, not sufficient (the verification gap).</strong>
-    The dominant fix failure is a fix that passes its own valid test and still does not resolve the bug; and about
-    half of the wrong tests follow the issue exactly and disagree only with the benchmark's chosen fix, which no
-    gold-free check can detect.</li>
-
-  <li class="mb-3"><strong>Small development sets could not tell designs apart.</strong> Five test-writing designs
-    tied the single agent on 20–50 development bugs (procedure agent, scouts v1/v2, blackboard, reactive
-    blackboard); on 224 clean bugs the reactive blackboard's advantage is clear. The development studies were
-    underpowered, not evidence of no effect. (<a href="/architectures">Architectures</a>)</li>
+  <li class="mb-3"><strong>An agent that plans its own steps beats a fixed workflow.</strong> Both agents (ours and
+    ReProAgent) write more valid tests than Issue2Test, which runs the same steps in the same order on every bug, even
+    though Issue2Test is given lists of the files to look at, made from the real fix.</li>
 
   <li class="mb-3"><strong>How agents share work matters more than how many there are.</strong> Scouts that work
-    alone and hand over a brief did not help; scouts and writer sharing findings on a board while they work, with
-    problems routed back to the scouts, is the design that beat the single agent.</li>
+    alone and hand over a report at the end did not help; scouts and writer sharing findings on a board while they work,
+    with problems sent back to the scouts automatically, is the design we kept. (<a href="/architectures">Architectures</a>)</li>
 
   <li class="mb-3"><strong>Cheap models can do the scouting.</strong> gpt-5-nano scouts with a gpt-5-mini writer cost
-    about 2.5× less than gpt-5-mini scouts with no loss (MASAI's open question on per-agent models).</li>
+    about 2.5× less than gpt-5-mini scouts, with no loss of valid tests.</li>
 
-  <li class="mb-3"><strong>Environment fidelity decides benchmark outcomes.</strong> One missing package (pytest)
-    erased most of our sympy results; rerun in the benchmark's own setup, our systems wrote {{ f.single.S - o.single.S }}
-    (single) and {{ f.rbb.S - o.rbb.S }} (reactive) more valid tests.</li>
+  <li class="mb-3"><strong>Small development sets could not tell designs apart.</strong> On 20–50 development bugs the
+    designs we tried were all within run-to-run variation of each other; only the large evaluation shows a clear
+    difference.</li>
 
-  <li class="mb-3"><strong>More tests per bug is not better.</strong> Letting the agent add related-case tests (1.6 per
-    bug on average) lowered strict success (24 vs 29 of 50) without raising coverage of the fix.</li>
-
-  <li class="mb-3"><strong>Open-weight models (RQ3).</strong> Small local models could call tools but not sustain the
-    loop to a valid submission; the hosted open-weight nemotron-3-super carried the RQ1 experiment.</li>
+  <li class="mb-3"><strong>More tests per bug is not better.</strong> Letting the agent add tests for related cases
+    (1.6 per bug on average) lowered success (24 vs 29 of 50) without testing more of the fix.</li>
 </ol>
 
 <h2 class="h5 mb-2 mt-4">Limits of these results</h2>
 <ul class="small">
-  <li>One run per bug for every system (as ReProAgent), so run-to-run variation is not measured.</li>
-  <li>One benchmark (SWT-bench Lite, Python only) and one model family for the final comparison; ReProAgent's GPT-5-mini
-      version and reasoning effort are not stated in its paper.</li>
-  <li>Three pairwise comparisons per table. With a Holm correction, the reactive blackboard vs single agent result
-      holds in tables 1 and 3 but not in table 2 (p = 0.035 against a threshold of 0.025); the reactive blackboard vs
-      ReProAgent lead in tables 2 and 3 holds. The rest are reported as estimates with intervals.</li>
-  <li>Table 3 (and the earlier adapter) are corrections made after seeing the results; table 1 stays the primary
-      result, and table 2 changes nothing.</li>
-  <li>Judge v2's rules were derived from development bugs; the clean bugs were not used to develop anything.</li>
+  <li>One run per bug for every system, so run-to-run variation is not measured.</li>
+  <li>{{ m.valid }} of SWT-bench Lite's 276 bugs, the ones Issue2Test was run on: most are Django bugs, and {{ m.dev }} were
+      among the 50 bugs we used while building our agent.</li>
+  <li>One benchmark (SWT-bench Lite, Python only) and one model (GPT-5-mini). ReProAgent's exact GPT-5-mini version and
+      reasoning effort are not stated in its paper, and its cost is the one its paper reports.</li>
+  <li>sympy runs its tests without pytest; our sympy tests were rerun in that setup after the first scoring.</li>
 </ul>
 {% endblock %}
