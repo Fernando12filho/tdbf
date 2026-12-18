@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}TDBF{% endblock %}
+{% block content %}
+{% macro pct(r) %}{{ '%.1f'|format(100*r) }}%{% endmacro %}
+
+<h1 class="h3 mb-2">TDBF: LLM agents that write bug-reproduction tests</h1>
+<p class="text-muted mb-4">Given a GitHub issue, an agent writes a <strong>bug-reproduction test</strong>: a test that fails
+on the broken code and passes once the bug is fixed. It never sees the real fix; it checks its test by running it on the
+broken code only. Which way of building that agent writes the most valid tests?</p>
+
+<div class="card border-primary mb-4"><div class="card-body">
+  <div class="d-flex justify-content-between align-items-baseline">
+    <h2 class="h5 mb-1">Result <span class="text-muted fw-normal small">{{ m.valid }} SWT-bench Lite bugs · GPT-5-mini for all three</span></h2>
+    <a class="small" href="/final">Full result →</a>
+  </div>
+  <table class="table align-middle mt-2 mb-2" style="max-width: 640px">
+    <thead class="table-light"><tr><th>System</th><th class="text-end">Valid tests</th><th class="text-end">Cost per bug</th></tr></thead>
+    <tbody>
+    {% for r in m.rows|sort(attribute='S', reverse=True) %}
+      <tr class="{{ 'table-warning' if r.key == 'rbb' else '' }}"><td class="fw-semibold">{{ r.name }}{% if r.key == 'rbb' %} <span class="text-muted fw-normal small">(ours)</span>{% endif %}</td>
+        <td class="text-end fw-semibold">{{ r.S }} <span class="fw-normal text-muted">({{ pct(r.rate) }})</span></td>
+        <td class="text-end">${{ '%.3f'|format(m.cost[r.key]) }}{% if r.key == 'reproagent' %} <span class="text-muted small">(its paper)</span>{% endif %}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  <p class="small text-muted mb-2">Our <strong>reactive blackboard</strong>: three cheap scout agents and a test-writing agent
+  work at the same time and share findings on a board. <strong>ReProAgent</strong>: the best published agent.
+  <strong>Issue2Test</strong>: a fixed step-by-step workflow, run by us from its released code. Same model, same bugs, same
+  official SWT-bench scorer.</p>
+  <div class="small">
+    <a href="/findings">Findings</a> (what the research found) ·
+    <a href="/final">Final eval</a> (all tables) ·
+    <a href="/leaderboard">Leaderboard</a> (other SWT-bench systems) ·
+    <a href="/cost">Cost</a> ·
+    <a href="/architectures">Architectures</a> (how ours works, and the designs tried on the way)
+  </div>
+</div></div>
+{% endblock %}

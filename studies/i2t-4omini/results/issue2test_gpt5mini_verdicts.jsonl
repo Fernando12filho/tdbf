@@ -1,0 +1,221 @@
+{"instance_id": "psf__requests-3362", "system": "issue2test-gpt5mini", "run_id": "i2t-code-gpt5mini", "gen_status": "test", "S": false, "applied": true, "scored_at": "2026-12-03T15:53:37"}
+{"instance_id": "django__django-11039", "system": "issue2test-gpt5mini", "run_id": "i2t-code-gpt5mini", "gen_status": "test", "S": true, "applied": true, "scored_at": "2026-12-03T15:54:30"}
+{"instance_id": "django__django-11049", "system": "issue2test-gpt5mini", "run_id": "i2t-code-gpt5mini", "gen_status": "test", "S": true, "applied": true, "scored_at": "2026-12-03T15:55:21"}
+{"instance_id": "sympy__sympy-24152", "system": "issue2test-gpt5mini", "run_id": "i2t-code-gpt5mini", "gen_status": "test", "S": true, "applied": true, "scored_at": "2026-12-03T15:56:09"}
+{"instance_id": "pytest-dev__pytest-7168", "system": "issue2test-gpt5mini", "run_id": "i2t-code-gpt5mini", "gen_status": "test", "S": false, "applied": true, "scored_at": "2026-12-03T15:56:58"}
+{"instance_id": "astropy__astropy-14365", "system": "issue2test-gpt5mini", "run_id": "i2t-code-gpt5mini", "gen_status": "test", "S": true, "applied": true, "scored_at": "2026-12-03T17:27:02"}
+{"instance_id": "astropy__astropy-14182", "system": "issue2test-gpt5mini", "run_id": "i2t-code-gpt5mini", "gen_status": "test", "S": false, "applied": true, "scored_at": "2026-12-03T17:32:10"}
+{"instance_id": "astropy__astropy-7746", "system": "issue2test-gpt5mini", "run_id": "i2t-code-gpt5mini", "gen_status": "test", "S": false, "applied": true, "scored_at": "2026-12-03T17:34:14"}
+{"instance_id": "astropy__astropy-6938", "system": "issue2test-gpt5mini", "run_id": "i2t-code-gpt5mini", "gen_status": "test", "S": false, "applied": true, "scored_at": "2026-12-03T17:35:45"}
+{"instance_id": "astropy__astropy-12907", "system": "issue2test-gpt5mini", "run_id": "i2t-code-gpt5mini", "gen_status": "test", "S": true, "applied": true, "scored_at": "2026-12-03T17:40:13"}
+{"instance_id": "django__django-11001", "system": "issue2test-gpt5mini", "run_id": "i2t-code-gpt5mini", "gen_status": "test", "S": true, "applied": true, "scored_at": "2026-12-03T17:42:01"}
+{"instance_id": "django__django-10924", "system": "issue2test-gpt5mini", "run_id": "i2t-code-gpt5mini", "gen_status": "test", "S": true, "applied": true, "scored_at": "2026-12-03T17:43:52"}
+{"instance_id": "django__django-11133", "system": "issue2test-gpt5mini", "run_id": "i2t-code-gpt5mini", "gen_status": "test", "S": false, "applied": true, "scored_at": "2026-12-03T17:48:38"}
+{"instance_id": "django__django-11422", "system": "issue2test-gpt5mini", "run_id": "i2t-code-gpt5mini", "gen_status": "test", "S": true, "applied": true, "scored_at": "2026-12-03T17:52:28"}
+{"instance_id": "astropy__astropy-14995", "system": "issue2test-gpt5mini", "run_id": "i2t-code-gpt5mini", "gen_status": "test", "S": false, "applied": true, "scored_at": "2026-12-03T17:55:53"}
+{"instance_id": "django__django-10914", "system": "issue2test-gpt5mini", "run_id": "i2t-code-gpt5mini", "gen_status": "test", "S": true, "applied": true, "scored_at": "2026-12-03T17:58:17"}
+{"instance_id": "django__django-11019", "system": "issue2test-gpt5mini", "run_id": "i2t-code-gpt5mini", "gen_status": "test", "S": false, "applied": true, "scored_at": "2026-12-03T18:03:03"}
+{"instance_id": "django__django-11099", "system": "issue2test-gpt5mini", "run_id": "i2t-code-gpt5mini", "gen_status": "test", "S": true, "applied": true, "scored_at": "2026-12-03T18:05:50"}
+{"instance_id": "django__django-11620", "system": "issue2test-gpt5mini", "run_id": "i2t-code-gpt5mini", "gen_status": "test", "S": false, "applied": true, "scored_at": "2026-12-03T18:08:38"}
+{"instance_id": "django__django-11283", "system": "issue2test-gpt5mini", "run_id": "i2t-code-gpt5mini", "gen_status": "test", "S": false, "applied": true, "scored_at": "2026-12-03T18:19:28"}
+{"instance_id": "django__django-11179", "system": "issue2test-gpt5mini", "run_id": "i2t-code-gpt5mini", "gen_status": "test", "S": false, "applied": true, "scored_at": "2026-12-03T18:26:13"}
+{"instance_id": "django__django-11583", "system": "issue2test-gpt5mini", "run_id": "i2t-code-gpt5mini", "gen_status": "test", "S": true, "applied": true, "scored_at": "2026-12-03T18:27:58"}
+{"instance_id": "django__django-11564", "system": "issue2test-gpt5mini", "run_id": "i2t-code-gpt5mini", "gen_status": "test", "S": false, "applied": true, "scored_at": "2026-12-03T18:29:43"}
+{"instance_id": "django__django-11742", "system": "issue2test-gpt5mini", "run_id": "i2t-code-gpt5mini", "gen_status": "test", "S": true, "applied": true, "scored_at": "2026-12-03T18:33:27"}
+{"instance_id": "django__django-11848", "system": "issue2test-gpt5mini", "run_id": "i2t-code-gpt5mini", "gen_status": "test", "S": true, "applied": true, "scored_at": "2026-12-03T18:37:28"}
+{"instance_id": "django__django-11630", "system": "issue2test-gpt5mini", "run_id": "i2t-code-gpt5mini", "gen_status": "test", "S": false, "applied": true, "scored_at": "2026-12-04T08:58:22"}
+{"instance_id": "django__django-11797", "system": "issue2test-gpt5mini", "run_id": "i2t-code-gpt5mini", "gen_status": "test", "S": true, "applied": true, "scored_at": "2026-12-04T08:58:53"}
+{"instance_id": "django__django-11815", "system": "issue2test-gpt5mini", "run_id": "i2t-code-gpt5mini", "gen_status": "test", "S": true, "applied": true, "scored_at": "2026-12-04T09:25:49"}
+{"instance_id": "django__django-11910", "system": "issue2test-gpt5mini", "run_id": "i2t-code-gpt5mini", "gen_status": "test", "S": false, "applied": true, "scored_at": "2026-12-04T09:33:40"}
+{"instance_id": "django__django-11905", "system": "issue2test-gpt5mini", "run_id": "i2t-code-gpt5mini", "gen_status": "test", "S": false, "applied": true, "scored_at": "2026-12-04T09:37:32"}
+{"instance_id": "django__django-11999", "system": "issue2test-gpt5mini", "run_id": "i2t-code-gpt5mini", "gen_status": "test", "S": null, "note": "no fresh report", "scored_at": "2026-12-04T09:40:56"}
+{"instance_id": "django__django-12125", "system": "issue2test-gpt5mini", "run_id": "i2t-code-gpt5mini", "gen_status": "test", "S": true, "applied": true, "scored_at": "2026-12-04T09:46:45"}
+{"instance_id": "django__django-12284", "system": "issue2test-gpt5mini", "run_id": "i2t-code-gpt5mini", "gen_status": "test", "S": true, "applied": true, "scored_at": "2026-12-04T09:50:34"}
+{"instance_id": "django__django-12308", "system": "issue2test-gpt5mini", "run_id": "i2t-code-gpt5mini", "gen_status": "test", "S": true, "applied": true, "scored_at": "2026-12-04T09:53:24"}
+{"instance_id": "django__django-11964", "system": "issue2test-gpt5mini", "run_id": "i2t-code-gpt5mini", "gen_status": "test", "S": true, "applied": true, "scored_at": "2026-12-04T10:19:08"}
+{"instance_id": "django__django-12113", "system": "issue2test-gpt5mini", "run_id": "i2t-code-gpt5mini", "gen_status": "test", "S": false, "applied": true, "scored_at": "2026-12-04T10:23:52"}
+{"instance_id": "django__django-12184", "system": "issue2test-gpt5mini", "run_id": "i2t-code-gpt5mini", "gen_status": "test", "S": true, "applied": true, "scored_at": "2026-12-04T10:30:35"}
+{"instance_id": "django__django-12470", "system": "issue2test-gpt5mini", "run_id": "i2t-code-gpt5mini", "gen_status": "test", "S": false, "applied": true, "scored_at": "2026-12-04T10:32:20"}
+{"instance_id": "django__django-12286", "system": "issue2test-gpt5mini", "run_id": "i2t-code-gpt5mini", "gen_status": "test", "S": true, "applied": true, "scored_at": "2026-12-04T10:34:08"}
+{"instance_id": "django__django-12589", "system": "issue2test-gpt5mini", "run_id": "i2t-code-gpt5mini", "gen_status": "test", "S": false, "applied": true, "scored_at": "2026-12-04T10:53:52"}
+{"instance_id": "django__django-12708", "system": "issue2test-gpt5mini", "run_id": "i2t-code-gpt5mini", "gen_status": "test", "S": false, "applied": true, "scored_at": "2026-12-04T10:58:37"}
+{"instance_id": "django__django-12856", "system": "issue2test-gpt5mini", "run_id": "i2t-code-gpt5mini", "gen_status": "test", "S": false, "applied": true, "scored_at": "2026-12-04T11:01:22"}
+{"instance_id": "django__django-12453", "system": "issue2test-gpt5mini", "run_id": "i2t-code-gpt5mini", "gen_status": "test", "S": false, "applied": true, "scored_at": "2026-12-04T11:08:57"}
+{"instance_id": "django__django-12497", "system": "issue2test-gpt5mini", "run_id": "i2t-code-gpt5mini", "gen_status": "test", "S": true, "applied": true, "scored_at": "2026-12-04T11:11:41"}
+{"instance_id": "django__django-12700", "system": "issue2test-gpt5mini", "run_id": "i2t-code-gpt5mini", "gen_status": "test", "S": true, "applied": true, "scored_at": "2026-12-04T11:15:26"}
+{"instance_id": "django__django-12915", "system": "issue2test-gpt5mini", "run_id": "i2t-code-gpt5mini", "gen_status": "test", "S": null, "note": "no fresh report", "scored_at": "2026-12-04T11:22:58"}
+{"instance_id": "django__django-12747", "system": "issue2test-gpt5mini", "run_id": "i2t-code-gpt5mini", "gen_status": "test", "S": false, "applied": true, "scored_at": "2026-12-04T11:43:51"}
+{"instance_id": "django__django-11999", "system": "issue2test-gpt5mini", "run_id": "i2t-code-gpt5mini", "gen_status": "test", "rescore": "replaces S=None (2026-12-04)", "S": true, "applied": true, "scored_at": "2026-12-04T12:00:20"}
+{"instance_id": "django__django-12915", "system": "issue2test-gpt5mini", "run_id": "i2t-code-gpt5mini", "gen_status": "test", "rescore": "replaces S=None (2026-12-04)", "S": false, "applied": true, "scored_at": "2026-12-04T12:02:08"}
+{"instance_id": "django__django-12908", "system": "issue2test-gpt5mini", "run_id": "i2t-code-gpt5mini", "gen_status": "test", "S": false, "applied": true, "scored_at": "2026-12-04T12:09:04"}
+{"instance_id": "django__django-12983", "system": "issue2test-gpt5mini", "run_id": "i2t-code-gpt5mini", "gen_status": "test", "S": true, "applied": true, "scored_at": "2026-12-04T12:11:55"}
+{"instance_id": "django__django-13033", "system": "issue2test-gpt5mini", "run_id": "i2t-code-gpt5mini", "gen_status": "test", "S": true, "applied": true, "scored_at": "2026-12-04T12:16:31"}
+{"instance_id": "django__django-13220", "system": "issue2test-gpt5mini", "run_id": "i2t-code-gpt5mini", "gen_status": "test", "S": false, "applied": true, "scored_at": "2026-12-04T12:20:03"}
+{"instance_id": "django__django-13028", "system": "issue2test-gpt5mini", "run_id": "i2t-code-gpt5mini", "gen_status": "test", "S": false, "applied": true, "scored_at": "2026-12-04T12:22:28"}
+{"instance_id": "django__django-13265", "system": "issue2test-gpt5mini", "run_id": "i2t-code-gpt5mini", "gen_status": "test", "S": false, "applied": true, "scored_at": "2026-12-04T12:24:59"}
+{"instance_id": "django__django-13321", "system": "issue2test-gpt5mini", "run_id": "i2t-code-gpt5mini", "gen_status": "test", "S": false, "applied": true, "scored_at": "2026-12-04T12:29:39"}
+{"instance_id": "django__django-13447", "system": "issue2test-gpt5mini", "run_id": "i2t-code-gpt5mini", "gen_status": "test", "S": false, "applied": true, "scored_at": "2026-12-04T12:43:50"}
+{"instance_id": "django__django-13551", "system": "issue2test-gpt5mini", "run_id": "i2t-code-gpt5mini", "gen_status": "test", "S": true, "applied": true, "scored_at": "2026-12-04T12:58:28"}
+{"instance_id": "django__django-13158", "system": "issue2test-gpt5mini", "run_id": "i2t-code-gpt5mini", "gen_status": "test", "S": false, "applied": true, "scored_at": "2026-12-04T13:07:01"}
+{"instance_id": "django__django-13660", "system": "issue2test-gpt5mini", "run_id": "i2t-code-gpt5mini", "gen_status": "test", "S": true, "applied": true, "scored_at": "2026-12-04T13:09:31"}
+{"instance_id": "django__django-13757", "system": "issue2test-gpt5mini", "run_id": "i2t-code-gpt5mini", "gen_status": "test", "S": true, "applied": true, "scored_at": "2026-12-04T13:15:08"}
+{"instance_id": "django__django-13925", "system": "issue2test-gpt5mini", "run_id": "i2t-code-gpt5mini", "gen_status": "test", "S": false, "applied": true, "scored_at": "2026-12-04T13:20:32"}
+{"instance_id": "django__django-13964", "system": "issue2test-gpt5mini", "run_id": "i2t-code-gpt5mini", "gen_status": "test", "S": true, "applied": true, "scored_at": "2026-12-04T13:40:57"}
+{"instance_id": "django__django-13230", "system": "issue2test-gpt5mini", "run_id": "i2t-code-gpt5mini", "gen_status": "test", "S": false, "applied": true, "scored_at": "2026-12-04T13:43:29"}
+{"instance_id": "django__django-14017", "system": "issue2test-gpt5mini", "run_id": "i2t-code-gpt5mini", "gen_status": "test", "S": false, "applied": true, "scored_at": "2026-12-04T14:03:03"}
+{"instance_id": "django__django-14238", "system": "issue2test-gpt5mini", "run_id": "i2t-code-gpt5mini", "gen_status": "test", "S": true, "applied": true, "scored_at": "2026-12-04T14:05:39"}
+{"instance_id": "django__django-14411", "system": "issue2test-gpt5mini", "run_id": "i2t-code-gpt5mini", "gen_status": "test", "S": true, "applied": true, "scored_at": "2026-12-04T14:09:13"}
+{"instance_id": "django__django-13315", "system": "issue2test-gpt5mini", "run_id": "i2t-code-gpt5mini", "gen_status": "test", "S": false, "applied": true, "scored_at": "2026-12-04T14:11:49"}
+{"instance_id": "django__django-13401", "system": "issue2test-gpt5mini", "run_id": "i2t-code-gpt5mini", "gen_status": "test", "S": true, "applied": true, "scored_at": "2026-12-04T14:15:20"}
+{"instance_id": "django__django-14580", "system": "issue2test-gpt5mini", "run_id": "i2t-code-gpt5mini", "gen_status": "test", "S": true, "applied": true, "scored_at": "2026-12-04T14:17:53"}
+{"instance_id": "django__django-13448", "system": "issue2test-gpt5mini", "run_id": "i2t-code-gpt5mini", "gen_status": "test", "S": false, "applied": true, "scored_at": "2026-12-04T14:21:26"}
+{"instance_id": "django__django-13590", "system": "issue2test-gpt5mini", "run_id": "i2t-code-gpt5mini", "gen_status": "test", "S": false, "applied": true, "scored_at": "2026-12-04T14:30:58"}
+{"instance_id": "django__django-13710", "system": "issue2test-gpt5mini", "run_id": "i2t-code-gpt5mini", "gen_status": "test", "S": null, "note": "no fresh report", "scored_at": "2026-12-04T14:35:20"}
+{"instance_id": "django__django-13768", "system": "issue2test-gpt5mini", "run_id": "i2t-code-gpt5mini", "gen_status": "test", "S": true, "applied": true, "scored_at": "2026-12-04T14:37:55"}
+{"instance_id": "django__django-14667", "system": "issue2test-gpt5mini", "run_id": "i2t-code-gpt5mini", "gen_status": "test", "S": false, "applied": true, "scored_at": "2026-12-04T14:40:29"}
+{"instance_id": "django__django-13933", "system": "issue2test-gpt5mini", "run_id": "i2t-code-gpt5mini", "gen_status": "test", "S": false, "applied": true, "scored_at": "2026-12-04T14:42:59"}
+{"instance_id": "django__django-14016", "system": "issue2test-gpt5mini", "run_id": "i2t-code-gpt5mini", "gen_status": "test", "S": false, "applied": true, "scored_at": "2026-12-04T14:45:35"}
+{"instance_id": "django__django-14730", "system": "issue2test-gpt5mini", "run_id": "i2t-code-gpt5mini", "gen_status": "test", "S": false, "applied": true, "scored_at": "2026-12-04T14:48:09"}
+{"instance_id": "django__django-14155", "system": "issue2test-gpt5mini", "run_id": "i2t-code-gpt5mini", "gen_status": "test", "S": false, "applied": true, "scored_at": "2026-12-04T14:50:47"}
+{"instance_id": "django__django-14382", "system": "issue2test-gpt5mini", "run_id": "i2t-code-gpt5mini", "gen_status": "test", "S": true, "applied": true, "scored_at": "2026-12-04T14:54:22"}
+{"instance_id": "django__django-14534", "system": "issue2test-gpt5mini", "run_id": "i2t-code-gpt5mini", "gen_status": "test", "S": true, "applied": true, "scored_at": "2026-12-04T14:57:00"}
+{"instance_id": "django__django-14787", "system": "issue2test-gpt5mini", "run_id": "i2t-code-gpt5mini", "gen_status": "test", "S": false, "applied": true, "scored_at": "2026-12-04T15:00:15"}
+{"instance_id": "django__django-14608", "system": "issue2test-gpt5mini", "run_id": "i2t-code-gpt5mini", "gen_status": "test", "S": true, "applied": true, "scored_at": "2026-12-04T15:04:44"}
+{"instance_id": "django__django-14672", "system": "issue2test-gpt5mini", "run_id": "i2t-code-gpt5mini", "gen_status": "test", "S": false, "applied": true, "scored_at": "2026-12-04T15:07:22"}
+{"instance_id": "django__django-14752", "system": "issue2test-gpt5mini", "run_id": "i2t-code-gpt5mini", "gen_status": "test", "S": true, "applied": true, "scored_at": "2026-12-04T15:10:11"}
+{"instance_id": "django__django-14855", "system": "issue2test-gpt5mini", "run_id": "i2t-code-gpt5mini", "gen_status": "test", "S": false, "applied": true, "scored_at": "2026-12-04T15:18:32"}
+{"instance_id": "django__django-14997", "system": "issue2test-gpt5mini", "run_id": "i2t-code-gpt5mini", "gen_status": "test", "S": true, "applied": true, "scored_at": "2026-12-04T15:26:12"}
+{"instance_id": "django__django-15061", "system": "issue2test-gpt5mini", "run_id": "i2t-code-gpt5mini", "gen_status": "test", "S": true, "applied": true, "scored_at": "2026-12-04T15:28:57"}
+{"instance_id": "django__django-13710", "system": "issue2test-gpt5mini", "run_id": "i2t-code-gpt5mini", "gen_status": "test", "rescore": "replaces S=None (2026-12-04)", "S": true, "applied": true, "scored_at": "2026-12-04T15:33:14"}
+{"instance_id": "django__django-14915", "system": "issue2test-gpt5mini", "run_id": "i2t-code-gpt5mini", "gen_status": "test", "S": false, "applied": true, "scored_at": "2026-12-04T15:49:32"}
+{"instance_id": "django__django-15213", "system": "issue2test-gpt5mini", "run_id": "i2t-code-gpt5mini", "gen_status": "test", "S": false, "applied": true, "scored_at": "2026-12-04T15:52:10"}
+{"instance_id": "django__django-15320", "system": "issue2test-gpt5mini", "run_id": "i2t-code-gpt5mini", "gen_status": "test", "S": true, "applied": true, "scored_at": "2026-12-04T15:54:50"}
+{"instance_id": "django__django-14999", "system": "issue2test-gpt5mini", "run_id": "i2t-code-gpt5mini", "gen_status": "test", "S": true, "applied": true, "scored_at": "2026-12-04T15:57:31"}
+{"instance_id": "django__django-15388", "system": "issue2test-gpt5mini", "run_id": "i2t-code-gpt5mini", "gen_status": "test", "S": true, "applied": true, "scored_at": "2026-12-04T16:00:09"}
+{"instance_id": "django__django-15498", "system": "issue2test-gpt5mini", "run_id": "i2t-code-gpt5mini", "gen_status": "test", "S": true, "applied": true, "scored_at": "2026-12-04T16:02:49"}
+{"instance_id": "django__django-15738", "system": "issue2test-gpt5mini", "run_id": "i2t-code-gpt5mini", "gen_status": "test", "S": true, "applied": true, "scored_at": "2026-12-04T16:05:25"}
+{"instance_id": "django__django-15202", "system": "issue2test-gpt5mini", "run_id": "i2t-code-gpt5mini", "gen_status": "test", "S": false, "applied": true, "scored_at": "2026-12-04T16:09:06"}
+{"instance_id": "django__django-15789", "system": "issue2test-gpt5mini", "run_id": "i2t-code-gpt5mini", "gen_status": "test", "S": false, "applied": true, "scored_at": "2026-12-04T16:11:47"}
+{"instance_id": "django__django-15252", "system": "issue2test-gpt5mini", "run_id": "i2t-code-gpt5mini", "gen_status": "test", "S": false, "applied": true, "scored_at": "2026-12-04T16:15:28"}
+{"instance_id": "django__django-15347", "system": "issue2test-gpt5mini", "run_id": "i2t-code-gpt5mini", "gen_status": "test", "S": true, "applied": true, "scored_at": "2026-12-04T16:18:07"}
+{"instance_id": "django__django-15400", "system": "issue2test-gpt5mini", "run_id": "i2t-code-gpt5mini", "gen_status": "test", "S": true, "applied": true, "scored_at": "2026-12-04T16:20:45"}
+{"instance_id": "django__django-15695", "system": "issue2test-gpt5mini", "run_id": "i2t-code-gpt5mini", "gen_status": "test", "S": false, "applied": true, "scored_at": "2026-12-04T16:29:27"}
+{"instance_id": "django__django-15814", "system": "issue2test-gpt5mini", "run_id": "i2t-code-gpt5mini", "gen_status": "test", "S": false, "applied": true, "scored_at": "2026-12-04T16:33:07"}
+{"instance_id": "django__django-15851", "system": "issue2test-gpt5mini", "run_id": "i2t-code-gpt5mini", "gen_status": "test", "S": true, "applied": true, "scored_at": "2026-12-04T16:36:25"}
+{"instance_id": "django__django-15781", "system": "issue2test-gpt5mini", "run_id": "i2t-code-gpt5mini", "gen_status": "test", "S": false, "applied": true, "scored_at": "2026-12-04T16:39:07"}
+{"instance_id": "django__django-15996", "system": "issue2test-gpt5mini", "run_id": "i2t-code-gpt5mini", "gen_status": "test", "S": false, "applied": true, "scored_at": "2026-12-04T16:41:44"}
+{"instance_id": "django__django-15790", "system": "issue2test-gpt5mini", "run_id": "i2t-code-gpt5mini", "gen_status": "test", "S": true, "applied": true, "scored_at": "2026-12-04T16:44:24"}
+{"instance_id": "django__django-16046", "system": "issue2test-gpt5mini", "run_id": "i2t-code-gpt5mini", "gen_status": "test", "S": false, "applied": true, "scored_at": "2026-12-04T16:47:01"}
+{"instance_id": "django__django-16229", "system": "issue2test-gpt5mini", "run_id": "i2t-code-gpt5mini", "gen_status": "test", "S": false, "applied": true, "scored_at": "2026-12-04T16:55:39"}
+{"instance_id": "django__django-15819", "system": "issue2test-gpt5mini", "run_id": "i2t-code-gpt5mini", "gen_status": "test", "S": false, "applied": true, "scored_at": "2026-12-04T16:59:24"}
+{"instance_id": "django__django-16379", "system": "issue2test-gpt5mini", "run_id": "i2t-code-gpt5mini", "gen_status": "test", "S": false, "applied": true, "scored_at": "2026-12-04T17:04:29"}
+{"instance_id": "django__django-15902", "system": "issue2test-gpt5mini", "run_id": "i2t-code-gpt5mini", "gen_status": "test", "S": true, "applied": true, "scored_at": "2026-12-04T17:11:10"}
+{"instance_id": "django__django-16041", "system": "issue2test-gpt5mini", "run_id": "i2t-code-gpt5mini", "gen_status": "test", "S": true, "applied": true, "scored_at": "2026-12-04T17:25:54"}
+{"instance_id": "django__django-16139", "system": "issue2test-gpt5mini", "run_id": "i2t-code-gpt5mini", "gen_status": "test", "S": true, "applied": true, "scored_at": "2026-12-04T17:28:34"}
+{"instance_id": "django__django-16408", "system": "issue2test-gpt5mini", "run_id": "i2t-code-gpt5mini", "gen_status": "test", "S": false, "applied": true, "scored_at": "2026-12-04T17:31:56"}
+{"instance_id": "django__django-16595", "system": "issue2test-gpt5mini", "run_id": "i2t-code-gpt5mini", "gen_status": "test", "S": true, "applied": true, "scored_at": "2026-12-04T17:34:36"}
+{"instance_id": "django__django-16820", "system": "issue2test-gpt5mini", "run_id": "i2t-code-gpt5mini", "gen_status": "test", "S": false, "applied": true, "scored_at": "2026-12-04T17:46:19"}
+{"instance_id": "django__django-16255", "system": "issue2test-gpt5mini", "run_id": "i2t-code-gpt5mini", "gen_status": "test", "S": true, "applied": true, "scored_at": "2026-12-04T17:49:03"}
+{"instance_id": "django__django-16400", "system": "issue2test-gpt5mini", "run_id": "i2t-code-gpt5mini", "gen_status": "test", "S": false, "applied": true, "scored_at": "2026-12-04T17:59:47"}
+{"instance_id": "django__django-16527", "system": "issue2test-gpt5mini", "run_id": "i2t-code-gpt5mini", "gen_status": "test", "S": true, "applied": true, "scored_at": "2026-12-04T18:04:32"}
+{"instance_id": "django__django-16910", "system": "issue2test-gpt5mini", "run_id": "i2t-code-gpt5mini", "gen_status": "test", "S": false, "applied": true, "scored_at": "2026-12-04T18:08:19"}
+{"instance_id": "django__django-17087", "system": "issue2test-gpt5mini", "run_id": "i2t-code-gpt5mini", "gen_status": "test", "S": true, "applied": true, "scored_at": "2026-12-04T18:12:42"}
+{"instance_id": "matplotlib__matplotlib-22711", "system": "issue2test-gpt5mini", "run_id": "i2t-code-gpt5mini", "gen_status": "test", "S": false, "applied": true, "scored_at": "2026-12-04T18:25:27"}
+{"instance_id": "django__django-16816", "system": "issue2test-gpt5mini", "run_id": "i2t-code-gpt5mini", "gen_status": "test", "S": false, "applied": true, "scored_at": "2026-12-04T18:29:02"}
+{"instance_id": "django__django-16873", "system": "issue2test-gpt5mini", "run_id": "i2t-code-gpt5mini", "gen_status": "test", "S": true, "applied": true, "scored_at": "2026-12-04T18:31:49"}
+{"instance_id": "matplotlib__matplotlib-23299", "system": "issue2test-gpt5mini", "run_id": "i2t-code-gpt5mini", "gen_status": "test", "S": true, "applied": true, "scored_at": "2026-12-04T18:37:55"}
+{"instance_id": "django__django-17051", "system": "issue2test-gpt5mini", "run_id": "i2t-code-gpt5mini", "gen_status": "test", "S": false, "applied": true, "scored_at": "2026-12-04T18:49:53"}
+{"instance_id": "matplotlib__matplotlib-18869", "system": "issue2test-gpt5mini", "run_id": "i2t-code-gpt5mini", "gen_status": "test", "S": false, "applied": true, "scored_at": "2026-12-04T18:56:47"}
+{"instance_id": "matplotlib__matplotlib-22835", "system": "issue2test-gpt5mini", "run_id": "i2t-code-gpt5mini", "gen_status": "test", "S": false, "applied": true, "scored_at": "2026-12-04T19:07:12"}
+{"instance_id": "matplotlib__matplotlib-23314", "system": "issue2test-gpt5mini", "run_id": "i2t-code-gpt5mini", "gen_status": "test", "S": true, "applied": true, "scored_at": "2026-12-04T19:18:25"}
+{"instance_id": "matplotlib__matplotlib-23476", "system": "issue2test-gpt5mini", "run_id": "i2t-code-gpt5mini", "gen_status": "test", "S": false, "applied": true, "scored_at": "2026-12-04T19:23:11"}
+{"instance_id": "matplotlib__matplotlib-23562", "system": "issue2test-gpt5mini", "run_id": "i2t-code-gpt5mini", "gen_status": "test", "S": false, "applied": true, "scored_at": "2026-12-04T19:29:07"}
+{"instance_id": "matplotlib__matplotlib-23563", "system": "issue2test-gpt5mini", "run_id": "i2t-code-gpt5mini", "gen_status": "test", "S": false, "applied": true, "scored_at": "2026-12-04T19:35:14"}
+{"instance_id": "matplotlib__matplotlib-23913", "system": "issue2test-gpt5mini", "run_id": "i2t-code-gpt5mini", "gen_status": "test", "S": true, "applied": true, "scored_at": "2026-12-04T19:41:22"}
+{"instance_id": "matplotlib__matplotlib-23987", "system": "issue2test-gpt5mini", "run_id": "i2t-code-gpt5mini", "gen_status": "test", "S": true, "applied": true, "scored_at": "2026-12-04T19:47:19"}
+{"instance_id": "matplotlib__matplotlib-23964", "system": "issue2test-gpt5mini", "run_id": "i2t-code-gpt5mini", "gen_status": "test", "S": true, "applied": true, "scored_at": "2026-12-04T19:52:32"}
+{"instance_id": "matplotlib__matplotlib-24265", "system": "issue2test-gpt5mini", "run_id": "i2t-code-gpt5mini", "gen_status": "test", "S": false, "applied": true, "scored_at": "2026-12-04T20:00:10"}
+{"instance_id": "matplotlib__matplotlib-24970", "system": "issue2test-gpt5mini", "run_id": "i2t-code-gpt5mini", "gen_status": "test", "S": true, "applied": true, "scored_at": "2026-12-04T20:09:38"}
+{"instance_id": "matplotlib__matplotlib-25311", "system": "issue2test-gpt5mini", "run_id": "i2t-code-gpt5mini", "gen_status": "test", "S": false, "applied": true, "scored_at": "2026-12-04T20:18:58"}
+{"instance_id": "matplotlib__matplotlib-24149", "system": "issue2test-gpt5mini", "run_id": "i2t-code-gpt5mini", "gen_status": "test", "S": true, "applied": true, "scored_at": "2026-12-04T20:29:50"}
+{"instance_id": "matplotlib__matplotlib-25433", "system": "issue2test-gpt5mini", "run_id": "i2t-code-gpt5mini", "gen_status": "test", "S": false, "applied": true, "scored_at": "2026-12-04T20:38:46"}
+{"instance_id": "matplotlib__matplotlib-24334", "system": "issue2test-gpt5mini", "run_id": "i2t-code-gpt5mini", "gen_status": "test", "S": false, "applied": true, "scored_at": "2026-12-04T20:48:48"}
+{"instance_id": "matplotlib__matplotlib-25498", "system": "issue2test-gpt5mini", "run_id": "i2t-code-gpt5mini", "gen_status": "test", "S": false, "applied": true, "scored_at": "2026-12-04T20:57:04"}
+{"instance_id": "matplotlib__matplotlib-25079", "system": "issue2test-gpt5mini", "run_id": "i2t-code-gpt5mini", "gen_status": "test", "S": false, "applied": true, "scored_at": "2026-12-04T21:05:53"}
+{"instance_id": "matplotlib__matplotlib-26020", "system": "issue2test-gpt5mini", "run_id": "i2t-code-gpt5mini", "gen_status": "test", "S": false, "applied": true, "scored_at": "2026-12-04T21:14:51"}
+{"instance_id": "mwaskom__seaborn-3010", "system": "issue2test-gpt5mini", "run_id": "i2t-code-gpt5mini", "gen_status": "test", "S": false, "applied": true, "scored_at": "2026-12-04T21:18:18"}
+{"instance_id": "mwaskom__seaborn-3407", "system": "issue2test-gpt5mini", "run_id": "i2t-code-gpt5mini", "gen_status": "test", "S": true, "applied": true, "scored_at": "2026-12-04T21:24:57"}
+{"instance_id": "pallets__flask-5063", "system": "issue2test-gpt5mini", "run_id": "i2t-code-gpt5mini", "gen_status": "test", "S": false, "applied": true, "scored_at": "2026-12-04T21:27:58"}
+{"instance_id": "matplotlib__matplotlib-25332", "system": "issue2test-gpt5mini", "run_id": "i2t-code-gpt5mini", "gen_status": "test", "S": true, "applied": true, "scored_at": "2026-12-04T21:36:28"}
+{"instance_id": "pydata__xarray-3364", "system": "issue2test-gpt5mini", "run_id": "i2t-code-gpt5mini", "gen_status": "test", "S": false, "applied": true, "scored_at": "2026-12-04T21:41:06"}
+{"instance_id": "matplotlib__matplotlib-25442", "system": "issue2test-gpt5mini", "run_id": "i2t-code-gpt5mini", "gen_status": "test", "S": true, "applied": true, "scored_at": "2026-12-04T21:49:17"}
+{"instance_id": "pydata__xarray-4248", "system": "issue2test-gpt5mini", "run_id": "i2t-code-gpt5mini", "gen_status": "test", "S": false, "applied": true, "scored_at": "2026-12-04T21:51:56"}
+{"instance_id": "matplotlib__matplotlib-26011", "system": "issue2test-gpt5mini", "run_id": "i2t-code-gpt5mini", "gen_status": "test", "S": true, "applied": true, "scored_at": "2026-12-04T22:02:34"}
+{"instance_id": "pydata__xarray-5131", "system": "issue2test-gpt5mini", "run_id": "i2t-code-gpt5mini", "gen_status": "test", "S": true, "applied": true, "scored_at": "2026-12-04T22:05:18"}
+{"instance_id": "mwaskom__seaborn-2848", "system": "issue2test-gpt5mini", "run_id": "i2t-code-gpt5mini", "gen_status": "test", "S": false, "applied": true, "scored_at": "2026-12-04T22:09:31"}
+{"instance_id": "pylint-dev__pylint-6506", "system": "issue2test-gpt5mini", "run_id": "i2t-code-gpt5mini", "gen_status": "test", "S": null, "note": "no fresh report", "scored_at": "2026-12-04T22:12:23"}
+{"instance_id": "pylint-dev__pylint-7114", "system": "issue2test-gpt5mini", "run_id": "i2t-code-gpt5mini", "gen_status": "test", "S": null, "note": "no fresh report", "scored_at": "2026-12-04T22:12:25"}
+{"instance_id": "mwaskom__seaborn-3190", "system": "issue2test-gpt5mini", "run_id": "i2t-code-gpt5mini", "gen_status": "test", "S": null, "note": "no fresh report", "scored_at": "2026-12-04T22:12:27"}
+{"instance_id": "pylint-dev__pylint-7993", "system": "issue2test-gpt5mini", "run_id": "i2t-code-gpt5mini", "gen_status": "test", "S": null, "note": "no fresh report", "scored_at": "2026-12-04T22:12:28"}
+{"instance_id": "pallets__flask-4992", "system": "issue2test-gpt5mini", "run_id": "i2t-code-gpt5mini", "gen_status": "test", "S": null, "note": "no fresh report", "scored_at": "2026-12-04T22:12:30"}
+{"instance_id": "pytest-dev__pytest-5227", "system": "issue2test-gpt5mini", "run_id": "i2t-code-gpt5mini", "gen_status": "test", "S": null, "note": "no fresh report", "scored_at": "2026-12-04T22:12:31"}
+{"instance_id": "pytest-dev__pytest-5495", "system": "issue2test-gpt5mini", "run_id": "i2t-code-gpt5mini", "gen_status": "test", "S": null, "note": "no fresh report", "scored_at": "2026-12-04T22:12:33"}
+{"instance_id": "pydata__xarray-4094", "system": "issue2test-gpt5mini", "run_id": "i2t-code-gpt5mini", "gen_status": "test", "S": null, "note": "no fresh report", "scored_at": "2026-12-04T22:12:34"}
+{"instance_id": "pytest-dev__pytest-7432", "system": "issue2test-gpt5mini", "run_id": "i2t-code-gpt5mini", "gen_status": "test", "S": null, "note": "no fresh report", "scored_at": "2026-12-04T22:12:35"}
+{"instance_id": "pytest-dev__pytest-8906", "system": "issue2test-gpt5mini", "run_id": "i2t-code-gpt5mini", "gen_status": "test", "S": null, "note": "no fresh report", "scored_at": "2026-12-04T22:12:37"}
+{"instance_id": "scikit-learn__scikit-learn-10297", "system": "issue2test-gpt5mini", "run_id": "i2t-code-gpt5mini", "gen_status": "test", "S": null, "note": "no fresh report", "scored_at": "2026-12-04T22:12:38"}
+{"instance_id": "scikit-learn__scikit-learn-10949", "system": "issue2test-gpt5mini", "run_id": "i2t-code-gpt5mini", "gen_status": "test", "S": null, "note": "no fresh report", "scored_at": "2026-12-04T22:12:40"}
+{"instance_id": "scikit-learn__scikit-learn-11281", "system": "issue2test-gpt5mini", "run_id": "i2t-code-gpt5mini", "gen_status": "test", "S": null, "note": "no fresh report", "scored_at": "2026-12-04T22:14:41"}
+{"instance_id": "pylint-dev__pylint-6506", "system": "issue2test-gpt5mini", "run_id": "i2t-code-gpt5mini", "gen_status": "test", "S": true, "applied": true, "scored_at": "2026-12-09T19:41:37"}
+{"instance_id": "pylint-dev__pylint-7114", "system": "issue2test-gpt5mini", "run_id": "i2t-code-gpt5mini", "gen_status": "test", "S": false, "applied": true, "scored_at": "2026-12-09T19:45:03"}
+{"instance_id": "mwaskom__seaborn-3190", "system": "issue2test-gpt5mini", "run_id": "i2t-code-gpt5mini", "gen_status": "test", "S": false, "applied": true, "scored_at": "2026-12-09T19:47:53"}
+{"instance_id": "pylint-dev__pylint-7993", "system": "issue2test-gpt5mini", "run_id": "i2t-code-gpt5mini", "gen_status": "test", "S": true, "applied": true, "scored_at": "2026-12-09T19:50:30"}
+{"instance_id": "pallets__flask-4992", "system": "issue2test-gpt5mini", "run_id": "i2t-code-gpt5mini", "gen_status": "test", "S": false, "applied": true, "scored_at": "2026-12-09T19:53:40"}
+{"instance_id": "pytest-dev__pytest-5227", "system": "issue2test-gpt5mini", "run_id": "i2t-code-gpt5mini", "gen_status": "test", "S": true, "applied": true, "scored_at": "2026-12-09T19:56:31"}
+{"instance_id": "pytest-dev__pytest-5495", "system": "issue2test-gpt5mini", "run_id": "i2t-code-gpt5mini", "gen_status": "test", "S": true, "applied": true, "scored_at": "2026-12-09T19:59:43"}
+{"instance_id": "pydata__xarray-4094", "system": "issue2test-gpt5mini", "run_id": "i2t-code-gpt5mini", "gen_status": "test", "S": true, "applied": true, "scored_at": "2026-12-09T20:05:36"}
+{"instance_id": "pytest-dev__pytest-7432", "system": "issue2test-gpt5mini", "run_id": "i2t-code-gpt5mini", "gen_status": "test", "S": true, "applied": true, "scored_at": "2026-12-09T20:08:45"}
+{"instance_id": "pytest-dev__pytest-8906", "system": "issue2test-gpt5mini", "run_id": "i2t-code-gpt5mini", "gen_status": "test", "S": false, "applied": true, "scored_at": "2026-12-09T20:12:44"}
+{"instance_id": "scikit-learn__scikit-learn-10297", "system": "issue2test-gpt5mini", "run_id": "i2t-code-gpt5mini", "gen_status": "test", "S": false, "applied": true, "scored_at": "2026-12-09T20:16:13"}
+{"instance_id": "scikit-learn__scikit-learn-10949", "system": "issue2test-gpt5mini", "run_id": "i2t-code-gpt5mini", "gen_status": "test", "S": true, "applied": true, "scored_at": "2026-12-09T20:18:43"}
+{"instance_id": "scikit-learn__scikit-learn-11281", "system": "issue2test-gpt5mini", "run_id": "i2t-code-gpt5mini", "gen_status": "test", "S": false, "applied": true, "scored_at": "2026-12-09T20:22:29"}
+{"instance_id": "pydata__xarray-4493", "system": "issue2test-gpt5mini", "run_id": "i2t-code-gpt5mini", "gen_status": "test", "S": false, "applied": true, "scored_at": "2026-12-09T20:28:15"}
+{"instance_id": "pylint-dev__pylint-5859", "system": "issue2test-gpt5mini", "run_id": "i2t-code-gpt5mini", "gen_status": "test", "S": true, "applied": true, "scored_at": "2026-12-09T20:32:12"}
+{"instance_id": "pylint-dev__pylint-7080", "system": "issue2test-gpt5mini", "run_id": "i2t-code-gpt5mini", "gen_status": "test", "S": false, "applied": true, "scored_at": "2026-12-09T20:36:03"}
+{"instance_id": "pylint-dev__pylint-7228", "system": "issue2test-gpt5mini", "run_id": "i2t-code-gpt5mini", "gen_status": "test", "S": false, "applied": true, "scored_at": "2026-12-09T20:38:39"}
+{"instance_id": "pytest-dev__pytest-5221", "system": "issue2test-gpt5mini", "run_id": "i2t-code-gpt5mini", "gen_status": "test", "S": false, "applied": true, "scored_at": "2026-12-09T20:41:18"}
+{"instance_id": "pytest-dev__pytest-5413", "system": "issue2test-gpt5mini", "run_id": "i2t-code-gpt5mini", "gen_status": "test", "S": false, "applied": true, "scored_at": "2026-12-09T20:43:43"}
+{"instance_id": "pytest-dev__pytest-5692", "system": "issue2test-gpt5mini", "run_id": "i2t-code-gpt5mini", "gen_status": "test", "S": true, "applied": true, "scored_at": "2026-12-09T20:46:45"}
+{"instance_id": "pytest-dev__pytest-7373", "system": "issue2test-gpt5mini", "run_id": "i2t-code-gpt5mini", "gen_status": "test", "S": false, "applied": true, "scored_at": "2026-12-09T20:49:11"}
+{"instance_id": "pytest-dev__pytest-8365", "system": "issue2test-gpt5mini", "run_id": "i2t-code-gpt5mini", "gen_status": "test", "S": false, "applied": true, "scored_at": "2026-12-09T20:52:14"}
+{"instance_id": "pytest-dev__pytest-9359", "system": "issue2test-gpt5mini", "run_id": "i2t-code-gpt5mini", "gen_status": "test", "S": false, "applied": true, "scored_at": "2026-12-09T20:54:38"}
+{"instance_id": "scikit-learn__scikit-learn-10508", "system": "issue2test-gpt5mini", "run_id": "i2t-code-gpt5mini", "gen_status": "test", "S": false, "applied": true, "scored_at": "2026-12-09T20:57:04"}
+{"instance_id": "scikit-learn__scikit-learn-11040", "system": "issue2test-gpt5mini", "run_id": "i2t-code-gpt5mini", "gen_status": "test", "S": false, "applied": true, "scored_at": "2026-12-09T20:59:35"}
+{"instance_id": "scikit-learn__scikit-learn-12471", "system": "issue2test-gpt5mini", "run_id": "i2t-code-gpt5mini", "gen_status": "test", "S": false, "applied": true, "scored_at": "2026-12-09T21:02:02"}
+{"instance_id": "scikit-learn__scikit-learn-13142", "system": "issue2test-gpt5mini", "run_id": "i2t-code-gpt5mini", "gen_status": "test", "S": true, "applied": true, "scored_at": "2026-12-09T21:04:40"}
+{"instance_id": "scikit-learn__scikit-learn-13241", "system": "issue2test-gpt5mini", "run_id": "i2t-code-gpt5mini", "gen_status": "test", "S": false, "applied": true, "scored_at": "2026-12-09T21:07:17"}
+{"instance_id": "scikit-learn__scikit-learn-13439", "system": "issue2test-gpt5mini", "run_id": "i2t-code-gpt5mini", "gen_status": "test", "S": false, "applied": true, "scored_at": "2026-12-09T21:09:45"}
+{"instance_id": "scikit-learn__scikit-learn-13497", "system": "issue2test-gpt5mini", "run_id": "i2t-code-gpt5mini", "gen_status": "test", "S": false, "applied": true, "scored_at": "2026-12-09T21:12:13"}
+{"instance_id": "scikit-learn__scikit-learn-14087", "system": "issue2test-gpt5mini", "run_id": "i2t-code-gpt5mini", "gen_status": "test", "S": false, "applied": true, "scored_at": "2026-12-09T21:16:13"}
+{"instance_id": "scikit-learn__scikit-learn-14983", "system": "issue2test-gpt5mini", "run_id": "i2t-code-gpt5mini", "gen_status": "test", "S": true, "applied": true, "scored_at": "2026-12-09T21:18:45"}
+{"instance_id": "scikit-learn__scikit-learn-25500", "system": "issue2test-gpt5mini", "run_id": "i2t-code-gpt5mini", "gen_status": "no_image", "S": false, "note": "no test (counts as a failure)", "scored_at": "2026-12-09T21:18:45"}
+{"instance_id": "scikit-learn__scikit-learn-25747", "system": "issue2test-gpt5mini", "run_id": "i2t-code-gpt5mini", "gen_status": "no_image", "S": false, "note": "no test (counts as a failure)", "scored_at": "2026-12-09T21:18:45"}
+{"instance_id": "scikit-learn__scikit-learn-13584", "system": "issue2test-gpt5mini", "run_id": "i2t-code-gpt5mini", "gen_status": "test", "S": false, "applied": true, "scored_at": "2026-12-09T21:21:14"}
+{"instance_id": "sphinx-doc__sphinx-11445", "system": "issue2test-gpt5mini", "run_id": "i2t-code-gpt5mini", "gen_status": "test", "S": true, "applied": true, "scored_at": "2026-12-09T21:24:37"}
+{"instance_id": "scikit-learn__scikit-learn-14092", "system": "issue2test-gpt5mini", "run_id": "i2t-code-gpt5mini", "gen_status": "test", "S": true, "applied": true, "scored_at": "2026-12-09T21:27:09"}
+{"instance_id": "sphinx-doc__sphinx-8506", "system": "issue2test-gpt5mini", "run_id": "i2t-code-gpt5mini", "gen_status": "test", "S": false, "applied": true, "scored_at": "2026-12-09T21:30:33"}
+{"instance_id": "scikit-learn__scikit-learn-15512", "system": "issue2test-gpt5mini", "run_id": "i2t-code-gpt5mini", "gen_status": "test", "S": true, "applied": true, "scored_at": "2026-12-09T21:33:05"}
+{"instance_id": "scikit-learn__scikit-learn-25570", "system": "issue2test-gpt5mini", "run_id": "i2t-code-gpt5mini", "gen_status": "no_image", "S": false, "note": "no test (counts as a failure)", "scored_at": "2026-12-09T21:33:05"}
+{"instance_id": "sphinx-doc__sphinx-8713", "system": "issue2test-gpt5mini", "run_id": "i2t-code-gpt5mini", "gen_status": "test", "S": true, "applied": true, "scored_at": "2026-12-09T21:35:47"}
+{"instance_id": "scikit-learn__scikit-learn-13496", "system": "issue2test-gpt5mini", "run_id": "i2t-code-gpt5mini", "gen_status": "test", "S": true, "applied": true, "scored_at": "2026-12-09T21:38:21"}
+{"instance_id": "sphinx-doc__sphinx-10325", "system": "issue2test-gpt5mini", "run_id": "i2t-code-gpt5mini", "gen_status": "test", "S": true, "applied": true, "scored_at": "2026-12-09T21:41:48"}
+{"instance_id": "sympy__sympy-11400", "system": "issue2test-gpt5mini", "run_id": "i2t-code-gpt5mini", "gen_status": "test", "S": false, "applied": true, "scored_at": "2026-12-09T21:44:12"}
+{"instance_id": "sphinx-doc__sphinx-8435", "system": "issue2test-gpt5mini", "run_id": "i2t-code-gpt5mini", "gen_status": "test", "S": false, "applied": true, "scored_at": "2026-12-09T21:47:39"}
+{"instance_id": "scikit-learn__scikit-learn-13779", "system": "issue2test-gpt5mini", "run_id": "i2t-code-gpt5mini", "gen_status": "test", "S": false, "applied": true, "scored_at": "2026-12-09T21:50:12"}
+{"instance_id": "sphinx-doc__sphinx-8595", "system": "issue2test-gpt5mini", "run_id": "i2t-code-gpt5mini", "gen_status": "test", "S": false, "applied": true, "scored_at": "2026-12-09T21:53:36"}
+{"instance_id": "scikit-learn__scikit-learn-14894", "system": "issue2test-gpt5mini", "run_id": "i2t-code-gpt5mini", "gen_status": "test", "S": true, "applied": true, "scored_at": "2026-12-09T21:56:12"}
+{"instance_id": "sphinx-doc__sphinx-8721", "system": "issue2test-gpt5mini", "run_id": "i2t-code-gpt5mini", "gen_status": "test", "S": true, "applied": true, "scored_at": "2026-12-09T21:59:00"}
+{"instance_id": "sympy__sympy-12171", "system": "issue2test-gpt5mini", "run_id": "i2t-code-gpt5mini", "gen_status": "test", "S": false, "applied": true, "scored_at": "2026-12-09T22:01:23"}
+{"instance_id": "sympy__sympy-12419", "system": "issue2test-gpt5mini", "run_id": "i2t-code-gpt5mini", "gen_status": "test", "S": true, "applied": true, "scored_at": "2026-12-09T22:03:50"}
+{"instance_id": "scikit-learn__scikit-learn-15535", "system": "issue2test-gpt5mini", "run_id": "i2t-code-gpt5mini", "gen_status": "test", "S": false, "applied": true, "scored_at": "2026-12-09T22:06:20"}
+{"instance_id": "sympy__sympy-12481", "system": "issue2test-gpt5mini", "run_id": "i2t-code-gpt5mini", "gen_status": "test", "S": false, "applied": true, "scored_at": "2026-12-09T22:08:47"}

@@ -658,6 +658,202 @@ class SubmitReviewTool(Tool):
         return ToolResult(json.dumps({"verdict": verdict, "feedback": feedback}))
 
 
+class MatchLoopState:
+    """Shared by check_test and the guarded submit_test in ONE writer attempt.
+
+    `judge(code, buggy_output) -> (verdict, feedback)` is injected by the caller
+    (pipeline), so the tool layer never holds a model client. Codes are compared
+    after strip(): the exact code a 'match' was given for is what may be submitted."""
+
+    def __init__(self, judge, *, max_mismatches: int = 3, max_refusals: int = 2,
+                 before_check=None, on_check=None) -> None:
+        self.judge = judge
+        # Reactive blackboard hooks (None = no-op): before_check() runs before each
+        # check_test; on_check(info) gets {code, outcome, failure_reason, output,
+        # verdict, feedback} after it (verdict None when the judge was not consulted).
+        self.before_check = before_check
+        self.on_check = on_check
+        self.max_mismatches = max_mismatches
+        self.max_refusals = max_refusals
+        self.module = _BrtModuleState()
+        self.matched: set[str] = set()
+        self.verdicts: dict[str, tuple[str, str]] = {}
+        self.mismatches = 0
+        self.refusals = 0
+        self.submitted_unverified = False
+
+    @staticmethod
+    def key(code: str) -> str:
+        return str(code).strip()
+
+
+class CheckTestTool(RunTestTool):
+    """run_test, and when the test fails at an assertion (or, Django, with the
+    code under test raising), the match judge's verdict in the same result. The
+    writer refines inside its own conversation until the verdict is 'match'."""
+
+    name = "check_test"
+    description = (
+        "Write the given pytest test into the repository, run it against the BUGGY code and, if it "
+        "fails at its assertion, have a reviewer check that the failure matches the issue. Returns "
+        "the outcome (fail/pass/error), the pytest output and, for an assertion failure, the "
+        "reviewer's verdict: 'match' (it fails for the issue's reason and asserts only what the "
+        "issue supports) or 'mismatch' with what to change. Iterate until the verdict is 'match'. "
+        "The test is NOT run against any fixed code."
+    )
+    DJANGO_DESCRIPTION = (
+        "Write the given test module to tests/<module>/test_brt.py, run it with Django's own test "
+        "runner (./tests/runtests.py <module>.test_brt) against the BUGGY code and, if it fails with "
+        "failure_reason 'assertion' or 'exception', have a reviewer check that the failure matches "
+        "the issue. Returns outcome, failure_reason, the output and the reviewer's verdict: 'match' "
+        "or 'mismatch' with what to change. Iterate until the verdict is 'match'. The test is NOT "
+        "run against any fixed code."
+    )
+
+    def __init__(self, session: ContainerSession, state: MatchLoopState) -> None:
+        super().__init__(session, state.module)
+        self.loop = state
+
+    def execute(self, arguments: dict) -> ToolResult:
+        code = arguments.get("code", "")
+        if not str(code).strip():
+            return ToolResult("check_test requires non-empty 'code'.", is_error=True)
+        if native_brt(self.session.repo):
+            module, err = _resolve_module(self.session, arguments.get("module"), str(code),
+                                          self.loop.module)
+            if err:
+                return ToolResult(err, is_error=True)
+            self.loop.module.module = module
+            code = set_brt_module(str(code), module)
+        if self.loop.before_check is not None:
+            self.loop.before_check()
+        result, res = run_brt_in_session(self.session, str(code))
+        out = clean_brt_output(self.session.repo, res.output)
+        header = f"outcome={result.outcome}" + (
+            f" failure_reason={result.failure_reason}" if result.failure_reason else "")
+        body = f"{header}\n\n{_clip(out)}"
+        info = {"code": str(code), "outcome": result.outcome,
+                "failure_reason": result.failure_reason, "output": out,
+                "verdict": None, "feedback": ""}
+        if not (result.outcome == "fail" and result.failure_reason != "runtime"):
+            if self.loop.on_check is not None:
+                self.loop.on_check(info)
+            return ToolResult(body + "\n\nreviewer: not consulted — the test must FAIL on the buggy "
+                                     "code at its assertion first.")
+        verdict, feedback = self.loop.judge(str(code), out)
+        info.update(verdict=verdict, feedback=feedback)
+        if self.loop.on_check is not None:
+            self.loop.on_check(info)
+        key = self.loop.key(code)
+        self.loop.verdicts[key] = (verdict, feedback)
+        if verdict == "match":
+            self.loop.matched.add(key)
+            return ToolResult(body + "\n\nreviewer: verdict=match — this exact test may be "
+                                     "submitted with submit_test.")
+        self.loop.mismatches += 1
+        return ToolResult(body + f"\n\nreviewer: verdict=MISMATCH ({self.loop.mismatches}/"
+                                 f"{self.loop.max_mismatches}) — {feedback}\nRevise the test and "
+                                 "run check_test again.")
+
+
+class GuardedSubmitTestTool(SubmitTestTool):
+    """submit_test that accepts only code a check_test judged 'match'. After
+    `max_mismatches` mismatches, or `max_refusals` refusals (so the runtime's
+    forced-submit closing turns can still end the run), it accepts and flags it."""
+
+    description = (
+        "Submit your final Bug Reproduction Test and finish. Accepted only for the exact code that "
+        "check_test last judged 'match'. Provide the complete test module source."
+    )
+    DJANGO_DESCRIPTION = (
+        "Submit your final Bug Reproduction Test and finish. Accepted only for the exact code that "
+        "check_test judged 'match'. Provide the complete test module source and the same `module` "
+        "you ran it in."
+    )
+
+    def __init__(self, session: ContainerSession, state: MatchLoopState) -> None:
+        super().__init__(session, state.module)
+        self.loop = state
+
+    def execute(self, arguments: dict) -> ToolResult:
+        res = super().execute(arguments)
+        if res.is_error:
+            return res
+        key = self.loop.key(res.content)
+        if key in self.loop.matched:
+            return res
+        if (self.loop.mismatches >= self.loop.max_mismatches
+                or self.loop.refusals >= self.loop.max_refusals):
+            self.loop.submitted_unverified = True
+            return res
+        self.loop.refusals += 1
+        last = self.loop.verdicts.get(key)
+        why = (f"the reviewer said MISMATCH for this code: {last[1]}" if last
+               else "check_test has not judged this exact code")
+        return ToolResult(f"submit_test refused: {why}. Run check_test on the test and submit the "
+                          "exact code it judges 'match'.", is_error=True)
+
+
+class SubmitMatchTool(Tool):
+    """Terminal tool for the match judge: does the test's failure match the issue?"""
+
+    name = "submit_match"
+    description = (
+        "Submit your judgement and finish. `verdict` must be 'match' (the test fails for the "
+        "reason the issue describes and asserts the behaviour the issue says is correct) or "
+        "'mismatch'. When verdict='mismatch', `feedback` MUST say which condition failed and "
+        "what the test should assert instead, quoting the issue. Call once."
+    )
+    input_schema = {
+        "type": "object",
+        "properties": {
+            "verdict": {"type": "string", "enum": ["match", "mismatch"],
+                        "description": "'match' or 'mismatch'."},
+            "feedback": {"type": "string",
+                         "description": "Reasoning; required, actionable guidance when 'mismatch'."},
+        },
+        "required": ["verdict"],
+    }
+    terminal = True
+
+    def execute(self, arguments: dict) -> ToolResult:
+        verdict = str(arguments.get("verdict", "")).strip().lower()
+        if verdict not in ("match", "mismatch"):
+            return ToolResult("submit_match requires verdict to be 'match' or 'mismatch'.",
+                              is_error=True)
+        feedback = str(arguments.get("feedback", "")).strip()
+        if verdict == "mismatch" and not feedback:
+            return ToolResult("verdict='mismatch' requires non-empty 'feedback' saying what "
+                              "to change.", is_error=True)
+        return ToolResult(json.dumps({"verdict": verdict, "feedback": feedback}))
+
+
+class SubmitReportTool(Tool):
+    """Terminal tool for a scout or the organizer: hand a written report on.
+
+    One class, several names (submit_template / submit_locations /
+    submit_reproduction / submit_brief), so each role has its own terminal tool
+    and its own allowlist entry. The artifact is the report text."""
+
+    terminal = True
+
+    def __init__(self, name: str, description: str, field: str = "report") -> None:
+        self.name = name
+        self.description = description
+        self.field = field
+        self.input_schema = {
+            "type": "object",
+            "properties": {field: {"type": "string", "description": "Your complete report."}},
+            "required": [field],
+        }
+
+    def execute(self, arguments: dict) -> ToolResult:
+        text = str(arguments.get(self.field, "")).strip()
+        if not text:
+            return ToolResult(f"{self.name} requires a non-empty '{self.field}'.", is_error=True)
+        return ToolResult(text)
+
+
 class SubmitSelectionTool(Tool):
     """Terminal tool for the Selector role: pick the best candidate BRT by index."""
 
@@ -762,6 +958,33 @@ _FIX_TOOL_NAMES = frozenset(
     {"read_file", "grep", "glob", "edit_file", "run_brt", "run_tests", "revert", "submit_fix"}
 )
 
+# Scouts (multi-agent Phase A): each investigates the BUGGY tree with the BRT
+# agent's own read/run tools and hands a written report on. run_test is the BRT
+# agent's buggy-only tool (the Template Generator uses it to check its template
+# passes). No source edit, no fixed-tree tool.
+_SCOUT_TOOL_NAMES = frozenset(
+    {"read_file", "grep", "glob", "run_python", "run_test",
+     "submit_template", "submit_locations", "submit_reproduction"}
+)
+
+# The organizer and the match judge reason over text they are given: no
+# environment tool at all, only their terminal tool.
+_ORGANIZER_TOOL_NAMES = frozenset({"submit_brief"})
+
+# Scouts v2 test writer: the BRT agent's tools with run_test replaced by
+# check_test (buggy-tree run + the gold-free match judge) and a guarded submit.
+_WRITER_V2_TOOL_NAMES = frozenset(
+    {"read_file", "grep", "glob", "run_python", "check_test", "submit_test"})
+
+# Blackboard Phase A: the same scout and writer tools plus the shared-board tools
+# (agent-written text only; no environment access of their own).
+_BOARD_TOOL_NAMES = frozenset({"read_board", "post_finding", "ask_board"})
+_BB_SCOUT_TOOL_NAMES = frozenset(
+    {"read_file", "grep", "glob", "run_python", "run_test", "answer", "wait_for_board", "finish"}
+) | _BOARD_TOOL_NAMES
+_BB_WRITER_TOOL_NAMES = _WRITER_V2_TOOL_NAMES | _BOARD_TOOL_NAMES
+_MATCH_TOOL_NAMES = frozenset({"submit_match"})
+
 # The reactive baseline (RQ1 Arm A) is the fix agent WITHOUT run_brt — nothing
 # else. Deriving it from _FIX_TOOL_NAMES keeps the arms from drifting apart.
 _REACTIVE_FIX_TOOL_NAMES = _FIX_TOOL_NAMES - {"run_brt"}
@@ -817,6 +1040,95 @@ def assert_breaker_gold_free(tools: list[Tool]) -> None:
     applies — no source edit, no test-write, and no tool that observes the gold
     patch or the held-out FAIL_TO_PASS / test_patch."""
     _assert_allowed(tools, _BREAKER_TOOL_NAMES)
+
+
+def assert_scout_gold_free(tools: list[Tool]) -> None:
+    """Guard a scout's tool surface: buggy-tree reads and runs plus its report."""
+    _assert_allowed(tools, _SCOUT_TOOL_NAMES)
+
+
+def assert_organizer_gold_free(tools: list[Tool]) -> None:
+    """Guard the organizer: no environment tool, only submit_brief."""
+    _assert_allowed(tools, _ORGANIZER_TOOL_NAMES)
+
+
+def assert_match_gold_free(tools: list[Tool]) -> None:
+    """Guard the match judge: no environment tool, only submit_match. It sees the
+    issue, the test and the test's BUGGY-tree output; never the fixed tree."""
+    _assert_allowed(tools, _MATCH_TOOL_NAMES)
+
+
+_SCOUT_REPORTS = {
+    "template": ("submit_template",
+                 "Submit your test template and finish: the template test module (which PASSED "
+                 "with run_test), how it is run, and the conventions a test writer must follow "
+                 "here. Call once."),
+    "localizer": ("submit_locations",
+                  "Submit your localization report and finish: the code locations responsible "
+                  "for the behaviour in the issue, the entry point a test should call, and the "
+                  "existing tests covering it. Call once."),
+    "reproducer": ("submit_reproduction",
+                   "Submit your reproduction report and finish: the script you ran, its observed "
+                   "output verbatim, and the expected behaviour as the issue states it. Call once."),
+}
+
+
+def scout_agent_tools(session: ContainerSession, role: str) -> list[Tool]:
+    """Gold-free toolset for one scout. Template Generator: the BRT agent's read
+    and run tools (run_test included, to check its template passes). Localizer and
+    Reproducer: the same minus run_test (they do not write tests)."""
+    name, desc = _SCOUT_REPORTS[role]
+    tools: list[Tool] = [ReadFileTool(session), GrepTool(session), GlobTool(session),
+                         RunPythonTool(session)]
+    if role == "template":
+        tools.append(RunTestTool(session, _BrtModuleState()))
+    tools.append(SubmitReportTool(name, desc))
+    assert_scout_gold_free(tools)
+    return tools
+
+
+def assert_writer_v2_gold_free(tools: list[Tool]) -> None:
+    """Guard the v2 writer: buggy-tree tools, check_test, guarded submit_test."""
+    _assert_allowed(tools, _WRITER_V2_TOOL_NAMES)
+
+
+def assert_bb_scout_gold_free(tools: list[Tool]) -> None:
+    """Guard a blackboard scout: buggy-tree reads and runs, board tools, finish."""
+    _assert_allowed(tools, _BB_SCOUT_TOOL_NAMES)
+
+
+def assert_bb_writer_gold_free(tools: list[Tool]) -> None:
+    """Guard the blackboard writer: the v2 writer tools plus the board tools."""
+    _assert_allowed(tools, _BB_WRITER_TOOL_NAMES)
+
+
+def writer_v2_agent_tools(session: ContainerSession, state: MatchLoopState) -> list[Tool]:
+    """The v2 test writer's toolset: run_test becomes check_test, submit_test is
+    guarded by the judge's verdict. One `state` per writer attempt."""
+    tools: list[Tool] = [
+        ReadFileTool(session),
+        GrepTool(session),
+        GlobTool(session),
+        RunPythonTool(session),
+        CheckTestTool(session, state),
+        GuardedSubmitTestTool(session, state),
+    ]
+    assert_writer_v2_gold_free(tools)
+    return tools
+
+
+def organizer_agent_tools() -> list[Tool]:
+    tools: list[Tool] = [SubmitReportTool(
+        "submit_brief",
+        "Submit the test brief for the test writer and finish. Call once.", field="brief")]
+    assert_organizer_gold_free(tools)
+    return tools
+
+
+def match_agent_tools() -> list[Tool]:
+    tools: list[Tool] = [SubmitMatchTool()]
+    assert_match_gold_free(tools)
+    return tools
 
 
 def brt_agent_tools(session: ContainerSession) -> list[Tool]:

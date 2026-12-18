@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}Findings — TDBF{% endblock %}
+{% block content %}
+{% macro pct(r) %}{{ '%.1f'|format(100*r) }}%{% endmacro %}
+{% set rr = pair[('Reactive blackboard', 'ReProAgent')] %}
+{% set ri = pair[('Reactive blackboard', 'Issue2Test')] %}
+
+<div class="d-flex justify-content-between align-items-center mb-2">
+  <h1 class="h3 mb-0">What the research found</h1>
+  <span class="text-muted small">live from the run stores · details on <a href="/final">Final eval</a>,
+    <a href="/architectures">Architectures</a></span>
+</div>
+
+<h2 class="h5 mb-2">The main comparison <span class="text-muted fw-normal small">{{ m.valid }} SWT-bench Lite bugs</span></h2>
+<div class="row g-3 mb-2">
+  <div class="col-lg-5">
+    <table class="table table-sm align-middle mb-0">
+      <thead class="table-light"><tr><th>System</th><th class="text-end">Valid tests</th><th class="text-end">Cost per bug</th></tr></thead>
+      <tbody>
+      {% for r in m.rows|sort(attribute='S', reverse=True) %}
+        <tr class="{{ 'table-warning' if r.key == 'rbb' else '' }}"><td>{{ r.name }}</td>
+          <td class="text-end fw-semibold">{{ r.S }} <span class="text-muted fw-normal">({{ pct(r.rate) }})</span></td>
+          <td class="text-end">${{ '%.3f'|format(m.cost[r.key]) }}</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div class="col-lg-7">
+    <table class="table table-sm small align-middle mb-0">
+      <thead class="table-light"><tr><th>Bug by bug</th><th class="text-end">only first</th>
+        <th class="text-end">only second</th><th class="text-end">difference</th><th>95% interval</th></tr></thead>
+      <tbody>
+      {% for p in m.pairs %}
+        <tr><td>{{ p.a }} vs {{ p.b }}</td><td class="text-end">{{ p.x }}</td><td class="text-end">{{ p.y }}</td>
+          <td class="text-end fw-semibold">{{ '%+.1f'|format(100*p.diff) }} pts</td>
+          <td>[{{ '%+.1f'|format(100*p.lo) }}, {{ '%+.1f'|format(100*p.hi) }}]</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+<p class="small text-muted mb-4">A test is valid if it fails on the broken code and passes once the real fix is applied,
+scored by the official SWT-bench scorer. All three systems use GPT-5-mini. The bugs are the ones Issue2Test was run on.
+<a href="/final">What the numbers mean →</a></p>
+
+<h2 class="h5 mb-3">Findings</h2>
+<ol class="small">
+  <li class="mb-3"><strong>Our reactive blackboard writes the most valid tests, at half the cost.</strong>
+    {{ row.rbb.S }} of {{ m.valid }} bugs, against {{ row.reproagent.S }} for ReProAgent
+    ({{ '%+.1f'|format(100*rr.diff) }} points, 95% interval {{ '%+.1f'|format(100*rr.lo) }} to {{ '%+.1f'|format(100*rr.hi) }})
+    and {{ row.i2t.S }} for Issue2Test ({{ '%+.1f'|format(100*ri.diff) }} points), with the same model. It costs
+    ${{ '%.3f'|format(m.cost.rbb) }} per bug, against about $0.14 for the other two.</li>
+
+  <li class="mb-3"><strong>An agent that plans its own steps beats a fixed workflow.</strong> Both agents (ours and
+    ReProAgent) write more valid tests than Issue2Test, which runs the same steps in the same order on every bug, even
+    though Issue2Test is given lists of the files to look at, made from the real fix.</li>
+
+  <li class="mb-3"><strong>How agents share work matters more than how many there are.</strong> Scouts that work
+    alone and hand over a report at the end did not help; scouts and writer sharing findings on a board while they work,
+    with problems sent back to the scouts automatically, is the design we kept. (<a href="/architectures">Architectures</a>)</li>
+
+  <li class="mb-3"><strong>Cheap models can do the scouting.</strong> gpt-5-nano scouts with a gpt-5-mini writer cost
+    about 2.5× less than gpt-5-mini scouts, with no loss of valid tests.</li>
+
+  <li class="mb-3"><strong>Small development sets could not tell designs apart.</strong> On 20–50 development bugs the
+    designs we tried were all within run-to-run variation of each other; only the large evaluation shows a clear
+    difference.</li>
+
+  <li class="mb-3"><strong>More tests per bug is not better.</strong> Letting the agent add tests for related cases
+    (1.6 per bug on average) lowered success (24 vs 29 of 50) without testing more of the fix.</li>
+</ol>
+
+<h2 class="h5 mb-2 mt-4">Limits of these results</h2>
+<ul class="small">
+  <li>One run per bug for every system, so run-to-run variation is not measured.</li>
+  <li>{{ m.valid }} of SWT-bench Lite's 276 bugs, the ones Issue2Test was run on: most are Django bugs, and {{ m.dev }} were
+      among the 50 bugs we used while building our agent.</li>
+  <li>One benchmark (SWT-bench Lite, Python only) and one model (GPT-5-mini). ReProAgent's exact GPT-5-mini version and
+      reasoning effort are not stated in its paper, and its cost is the one its paper reports.</li>
+  <li>sympy runs its tests without pytest; our sympy tests were rerun in that setup after the first scoring.</li>
+</ul>
+{% endblock %}

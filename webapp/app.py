@@ -15,6 +15,12 @@ from flask import (
     url_for,
 )
 
+import architectures as arch_data
+import cost as cost_data
+import final_eval
+import leaderboard as leaderboard_data
+import papers as papers_data
+import findings as findings_data
 import db
 import glossary
 import research_data
@@ -61,6 +67,25 @@ def _rate(num: int, denom: int) -> str:
 
 
 @app.route("/")
+def home():
+    """Overview of the research in two parts; Part 2 (test-writing agents) first."""
+    return render_template("home.html", **findings_data.build(RESULTS_FILE))
+
+
+@app.route("/leaderboard")
+def leaderboard():
+    """Our systems and ReProAgent next to other SWT-bench Lite systems' published per-bug
+    verdicts, in the three views of /final (webapp/leaderboard.py)."""
+    return render_template("leaderboard.html", **leaderboard_data.build())
+
+
+@app.route("/cost")
+def cost():
+    """Billed cost of our systems on the final evaluation, next to reported costs."""
+    return render_template("cost.html", **cost_data.build())
+
+
+@app.route("/dashboard")
 def index():
     stats = db.get_dashboard_stats()
     fix = db.get_fix_stats()
@@ -172,6 +197,33 @@ def development():
             not in tdbf_metrics.EXPERIMENT_RUN_GROUPS]
     return render_template("development.html", rep=tdbf_metrics.build_report(recs),
                            glossary_sections=glossary.DEVELOPMENT_SECTIONS)
+
+
+@app.route("/findings")
+def findings():
+    """What the research found, each finding with live numbers (webapp/findings.py)."""
+    return render_template("findings.html", **findings_data.build(RESULTS_FILE))
+
+
+@app.route("/final")
+def final():
+    """The final evaluation against ReProAgent on SWT-bench Lite (webapp/final_eval.py; live
+    from studies/final-eval/results/verdicts.jsonl): official result and the sympy
+    pytest-adapter sensitivity analysis."""
+    return render_template("final.html", res=final_eval.build())
+
+
+@app.route("/papers")
+def papers():
+    """The papers Part 2 uses, ReProAgent and Issue2Test first (webapp/papers.py)."""
+    return render_template("papers.html", **papers_data.build())
+
+
+@app.route("/architectures")
+def architectures():
+    """Every Phase A architecture tried in development, against the old single
+    BRT agent on the same bugs (webapp/architectures.py; live from results.jsonl)."""
+    return render_template("architectures.html", res=arch_data.build(RESULTS_FILE))
 
 
 @app.route("/status")

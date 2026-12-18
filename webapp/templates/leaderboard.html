@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Leaderboard comparison — TDBF{% endblock %}
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center mb-2">
+  <h1 class="h3 mb-0">Against the SWT-bench Lite leaderboard</h1>
+  <span class="text-muted small">test-writing agents · {{ n }} bugs</span>
+</div>
+<p class="text-muted small mb-3">Valid tests on the same {{ n }} bugs as <a href="/final">Final eval</a> (the ones Issue2Test
+was run on), for our reactive blackboard, the two systems run with the same model, and every other SWT-bench Lite system
+that published which bugs it solves. Explanations are below the table.</p>
+
+<div class="table-responsive">
+<table class="table table-sm small align-middle">
+  <thead class="table-light"><tr><th>System</th><th>Model</th><th class="text-end">Valid tests</th>
+    <th class="text-end">Run on</th><th class="text-end">Reactive blackboard only</th>
+    <th class="text-end">This system only</th><th class="text-end">Reactive blackboard − this</th><th>95% interval</th>
+    <th>Note</th></tr></thead>
+  <tbody>
+  {% for r in rows|sort(attribute='S', reverse=True) %}
+    <tr class="{{ 'table-warning' if r.group == 'ours' else ('' if r.group == 'same model' else 'text-muted') }}">
+      <td class="fw-semibold">{{ r.name }}{% if r.group == 'same model' %} <span class="badge bg-primary">same model</span>{% endif %}</td>
+      <td>{{ r.model }}</td>
+      <td class="text-end fw-semibold">{{ r.S }} <span class="fw-normal">({{ '%.1f'|format(100*r.rate) }}%)</span></td>
+      <td class="text-end">{{ r.covered }}/{{ r.total }}</td>
+      {% if r.x is defined %}
+        <td class="text-end">{{ r.x }}</td><td class="text-end">{{ r.y }}</td>
+        <td class="text-end">{{ '%+.1f'|format(100*r.diff) }} pts</td>
+        <td>[{{ '%+.1f'|format(100*r.lo) }}, {{ '%+.1f'|format(100*r.hi) }}]</td>
+      {% else %}<td colspan="4" class="text-muted">reference</td>{% endif %}
+      <td class="text-muted">{{ r.note }}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+
+<div class="card border-0 bg-light mb-4"><div class="card-body small">
+  <div class="fw-semibold mb-1">How to read this</div>
+  <ul class="mb-0">
+    <li><strong>Same model</strong> (blue badge): ReProAgent and Issue2Test use GPT-5-mini, like ours, and were scored by
+        us with the official scorer. These are the controlled comparisons.</li>
+    <li><strong>Grey rows</strong> use other models, and their results are as published (their own or the SWT-bench
+        maintainers' runs, not re-scored by us). A difference against them mixes architecture and model: they place our
+        system on the leaderboard, they are not a controlled comparison.</li>
+    <li>Issue2Test appears twice: with GPT-5-mini (its code, run by us on these bugs) and with GPT-4o-mini (the list its
+        paper published).</li>
+    <li>A bug a system has no result for counts as a failure, as on the leaderboard ("run on" shows how many it has).
+        Our sympy tests were run in sympy's own test setup, the way the benchmark runs them.</li>
+    <li>Systems in SWT-bench's easier reproduction-script mode (AEGIS, DevstralTestGen) are left out: a different task.</li>
+  </ul>
+</div></div>
+{% endblock %}

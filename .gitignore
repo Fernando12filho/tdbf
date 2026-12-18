@@ -34,6 +34,7 @@ logs/
 
 # Webapp generated SQLite (rebuilt from results.jsonl via `flask sync`)
 webapp/tdbf.db
+webapp/.cache/
 
 # HuggingFace dataset cache
 ~/.cache/huggingface/
@@ -66,3 +67,11 @@ thesis/
 thesisproposal/
 *.md
 !README.md
+
+# Study folders are versioned: their plans and data are the pre-registration record.
+!studies/**/*.md
+!studies/**/*.json
+
+# final evaluation: regenerated predictions and logs
+runs/final/
+studies/final-eval/data/clean_ids.json

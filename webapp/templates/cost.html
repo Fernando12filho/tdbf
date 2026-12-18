@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}Cost — TDBF{% endblock %}
+{% block content %}
+{% macro usd(x, d=3) %}{{ ('$%.' ~ d ~ 'f')|format(x) if x is not none else '—' }}{% endmacro %}
+
+<div class="d-flex justify-content-between align-items-center mb-2">
+  <h1 class="h3 mb-0">What it costs</h1>
+  <span class="text-muted small">test-writing agents · {{ n_bugs }} SWT-bench Lite bugs</span>
+</div>
+
+<h2 class="h5 mb-2">1 · The three systems <span class="text-muted fw-normal small">same {{ n_bugs }} bugs as <a href="/final">Final eval</a></span></h2>
+<div class="table-responsive">
+<table class="table align-middle" style="max-width: 900px">
+  <thead class="table-light"><tr><th>System</th><th class="text-end">Per bug</th><th class="text-end">Valid tests</th>
+    <th class="text-end">Per valid test</th><th class="text-end">Total</th><th>Source</th></tr></thead>
+  <tbody>
+  {% for r in rows %}
+    <tr class="{{ 'table-warning' if r.key == 'rbb' else '' }}">
+      <td><span class="fw-semibold">{{ r.name }}</span><br><span class="text-muted small">{{ r.model }}</span></td>
+      <td class="text-end fs-5 fw-semibold">{{ usd(r.per_bug) }}</td>
+      <td class="text-end">{{ r.S }}</td>
+      <td class="text-end">{{ usd(r.per_valid) }}</td>
+      <td class="text-end">{{ usd(r.total, 2) }}</td>
+      <td class="small">{{ r.source }}{% if r.total is not none and r.n < n_bugs %}, {{ r.n }} bugs with a recorded cost{% endif %}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+<p class="small text-muted" style="max-width: 900px">"Billed" is what OpenRouter charged for every model call of our runs, at
+OpenAI's prices for GPT-5-mini and GPT-5-nano. ReProAgent's cost is the per-bug figure its paper reports; how it was
+computed is not stated. All three use the same model and the same prices, so the differences come from how many tokens
+each design uses. Per valid test = cost per bug × {{ n_bugs }} bugs ÷ valid tests. Issue2Test's first 5 bugs were a pilot whose cost was not
+recorded bug by bug, so its per-bug cost is the average over the others.</p>
+
+<h2 class="h5 mb-2 mt-4">2 · Where the reactive blackboard's money goes</h2>
+<table class="table table-sm small w-auto">
+  <thead class="table-light"><tr><th>Part</th><th>Model</th><th class="text-end">Per bug</th><th class="text-end">Share</th></tr></thead>
+  <tbody>
+    {% set r = rbb %}
+    {% for label, model, v in [('Scouts (Issue Reproducer, Template Generator, Edit Localizer)', 'gpt-5-nano', r.scouts),
+                                ('Test writer', 'gpt-5-mini', r.writer), ('Judge (in the writer\'s loop)', 'gpt-5-mini', r.judge)] %}
+      <tr><td>{{ label }}</td><td>{{ model }}</td><td class="text-end">{{ usd(v) }}</td>
+        <td class="text-end">{{ '%.0f'|format(100 * v / r.per_bug) if r.per_bug else '—' }}%</td></tr>
+    {% endfor %}
+    <tr class="fw-semibold"><td>Total</td><td></td><td class="text-end">{{ usd(r.per_bug) }}</td><td class="text-end">100%</td></tr>
+  </tbody>
+</table>
+
+<h2 class="h5 mb-2 mt-4">3 · Other systems, as their papers report</h2>
+<table class="table table-sm small w-auto">
+  <thead class="table-light"><tr><th>System</th><th>Model</th><th class="text-end">Per bug</th></tr></thead>
+  <tbody>
+  {% for name, model, c, group in reported %}
+    <tr><td>{{ name }}</td><td>{{ model }}</td><td class="text-end">${{ '%.2f'|format(c) }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+<p class="small text-muted">Quoted from ReProAgent's paper (its cost comparison); most use other models, and the bugs each
+was averaged over may differ from ours.</p>
+{% endblock %}
